@@ -363,8 +363,8 @@
         #inhaleLabel.inhale-cue-on { stroke: var(--cue-inhale-halo); }
         #exhaleLabel.exhale-cue-on { stroke: var(--cue-exhale-halo); }
 
-        /* Lungs expand/contract — animate the ellipses, not the group
-           (the group has an SVG translate that CSS transform would override) */
+        /* Lungs expand/contract — animate the lung shapes, not the outer group
+           (the outer group has an SVG translate that CSS transform would override) */
         @keyframes inhaleLung { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
         @keyframes exhaleLung { 0% { transform: scale(1); } 50% { transform: scale(0.93); } 100% { transform: scale(1); } }
         #leftLung, #rightLung {
@@ -775,7 +775,7 @@
                 <div class="apparatus-wrap">
                     <div class="apparatus-row">
                         <div class="apparatus-svg-wrap">
-                        <svg class="apparatus-svg" viewBox="0 0 700 430" xmlns="http://www.w3.org/2000/svg" aria-label="Breathing apparatus diagram showing two limewater flasks connected to a mouthpiece and lung model">
+                        <svg class="apparatus-svg" viewBox="0 0 700 430" xmlns="http://www.w3.org/2000/svg" aria-label="Breathing apparatus diagram showing two limewater flasks connected to a mouthpiece and a human torso with lungs">
                             <!-- Background -->
                             <rect x="0" y="0" width="700" height="430" rx="18" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
 
@@ -855,42 +855,56 @@
                             <rect x="300" y="4" width="100" height="32" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
                             <text x="350" y="24" fill="var(--text)" font-size="13" text-anchor="middle" font-weight="700">Mouthpiece</text>
 
-                            <!-- Lung model -->
-                            <g id="lungModel" class="lungs-empty" transform="translate(350, 310)">
-                                <!-- Trachea -->
-                                <rect x="-6" y="-60" width="12" height="30" rx="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
-                                <!-- Left lung -->
-                                <ellipse id="leftLung" cx="-38" cy="0" rx="36" ry="46" fill="color-mix(in srgb, var(--accent) 12%, var(--surface))" stroke="var(--accent)" stroke-width="2"/>
-                                <!-- Right lung -->
-                                <ellipse id="rightLung" cx="38" cy="0" rx="36" ry="46" fill="color-mix(in srgb, var(--accent) 12%, var(--surface))" stroke="var(--accent)" stroke-width="2"/>
-                                <!-- Air held in the lungs: fills in when the lungs are full -->
-                                <ellipse id="leftLungAir" cx="-38" cy="0" rx="31" ry="41" fill="var(--accent)" opacity="0"/>
-                                <ellipse id="rightLungAir" cx="38" cy="0" rx="31" ry="41" fill="var(--accent)" opacity="0"/>
-                                <!-- Diaphragm line -->
-                                <path d="M -74 52 Q 0 70, 74 52" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-dasharray="5 3"/>
-                                <text id="lungStatus" x="0" y="82" fill="var(--muted)" font-size="12" text-anchor="middle" font-weight="700">Lungs: empty</text>
-                            </g>
-
-                            <!-- Connection: mouthpiece down to lungs -->
-                            <line x1="350" y1="36" x2="350" y2="250" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Connection: mouthpiece airway down to the chest -->
+                            <path d="M 350 36 L 350 116 Q 350 138, 366 148 L 396 168 Q 410 178, 410 196 L 410 232 Q 410 250, 394 256 L 354 264" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
 
                             <!-- Air-flow highlight overlays: bright dashes travel along the
                                  tubes in the direction the air moves during each breath -->
                             <g id="inhaleFlow" aria-hidden="true">
                                 <path class="flow-line flow-casing flow-inhale" d="M 95 130 Q 108 130, 108 170 L 108 192 Q 108 202, 170 202"/>
                                 <path class="flow-line flow-casing flow-inhale" d="M 170 40 L 170 32 Q 170 20, 180 20 L 300 20"/>
-                                <path class="flow-line flow-casing flow-inhale" d="M 350 36 L 350 250"/>
+                                <path class="flow-line flow-casing flow-inhale" d="M 350 36 L 350 116 Q 350 138, 366 148 L 396 168 Q 410 178, 410 196 L 410 232 Q 410 250, 394 256 L 354 264"/>
                                 <path class="flow-line flow-inhale" d="M 95 130 Q 108 130, 108 170 L 108 192 Q 108 202, 170 202"/>
                                 <path class="flow-line flow-inhale" d="M 170 40 L 170 32 Q 170 20, 180 20 L 300 20"/>
-                                <path class="flow-line flow-inhale" d="M 350 36 L 350 250"/>
+                                <path class="flow-line flow-inhale" d="M 350 36 L 350 116 Q 350 138, 366 148 L 396 168 Q 410 178, 410 196 L 410 232 Q 410 250, 394 256 L 354 264"/>
                             </g>
                             <g id="exhaleFlow" aria-hidden="true">
-                                <path class="flow-line flow-casing flow-exhale" d="M 350 250 L 350 36"/>
+                                <path class="flow-line flow-casing flow-exhale" d="M 354 264 L 394 256 Q 410 250, 410 232 L 410 196 Q 410 178, 396 168 L 366 148 Q 350 138, 350 116 L 350 36"/>
                                 <path class="flow-line flow-casing flow-exhale" d="M 400 20 L 526 20 Q 526 20, 526 32 L 526 203"/>
                                 <path class="flow-line flow-casing flow-exhale" d="M 533 56 L 533 30 Q 533 24, 546 24 L 636 24"/>
-                                <path class="flow-line flow-exhale" d="M 350 250 L 350 36"/>
+                                <path class="flow-line flow-exhale" d="M 354 264 L 394 256 Q 410 250, 410 232 L 410 196 Q 410 178, 396 168 L 366 148 Q 350 138, 350 116 L 350 36"/>
                                 <path class="flow-line flow-exhale" d="M 400 20 L 526 20 Q 526 20, 526 32 L 526 203"/>
                                 <path class="flow-line flow-exhale" d="M 533 56 L 533 30 Q 533 24, 546 24 L 636 24"/>
+                            </g>
+
+                            <!-- Lung model: a human head and torso with anatomically shaped lungs -->
+                            <g id="lungModel" class="lungs-empty" transform="translate(350, 315)">
+                                <!-- Body silhouette (head, neck, torso) -->
+                                <g fill="color-mix(in srgb, var(--accent) 6%, var(--surface-2))" stroke="color-mix(in srgb, var(--accent) 38%, transparent)" stroke-width="2" stroke-linejoin="round">
+                                    <ellipse cx="0" cy="-86" rx="20" ry="22"/>
+                                    <path d="M -11 -65 L -11 -53 C -20 -52, -34 -49, -47 -40 C -58 -33, -62 -22, -62 -8 L -58 30 Q -56 68, -30 68 L 30 68 Q 56 68, 58 30 L 62 -8 C 62 -22, 58 -33, 47 -40 C 34 -49, 20 -52, 11 -53 L 11 -65 Z"/>
+                                </g>
+                                <!-- Trachea and bronchi -->
+                                <path d="M 0 -66 L 0 -24" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round"/>
+                                <path d="M 0 -26 C 0 -16, 6 -16, 14 -12" fill="none" stroke="var(--accent)" stroke-width="5.5" stroke-linecap="round"/>
+                                <path d="M 0 -26 C 0 -16, -6 -16, -14 -12" fill="none" stroke="var(--accent)" stroke-width="5.5" stroke-linecap="round"/>
+                                <!-- Heart between the lungs -->
+                                <path d="M 1 8 C -4 2, -10 5, -8 12 C -6 18, 1 22, 1 22 C 1 22, 8 18, 10 12 C 12 5, 6 2, 1 8 Z" fill="color-mix(in srgb, var(--danger) 22%, var(--surface))" stroke="color-mix(in srgb, var(--danger) 45%, transparent)" stroke-width="1.5"/>
+                                <!-- Left lung -->
+                                <g id="leftLung">
+                                    <path d="M -23 -43 C -33 -44, -44 -34, -48 -18 C -51 -4, -51 12, -48 26 C -45 41, -37 52, -26 54 C -18 55, -11 49, -10 40 C -9 31, -12 24, -12 16 C -12 8, -10 2, -11 -6 C -12 -18, -15 -34, -23 -43 Z" fill="color-mix(in srgb, var(--accent) 12%, var(--surface))" stroke="var(--accent)" stroke-width="2"/>
+                                    <path id="leftLungAir" d="M -23 -37 C -31 -38, -40 -29, -43 -16 C -46 -3, -46 11, -43 24 C -41 37, -34 46, -25 48 C -19 49, -15 45, -14 38 C -13 30, -15 24, -15 17 C -15 9, -14 3, -15 -5 C -16 -16, -18 -29, -23 -37 Z" fill="var(--accent)" opacity="0"/>
+                                    <path d="M -45 -2 Q -30 14, -14 20" fill="none" stroke="color-mix(in srgb, var(--accent) 55%, transparent)" stroke-width="1.2"/>
+                                </g>
+                                <!-- Right lung -->
+                                <g id="rightLung">
+                                    <path d="M 23 -43 C 33 -44, 44 -34, 48 -18 C 51 -4, 51 12, 48 26 C 45 41, 37 52, 26 54 C 18 55, 11 49, 10 40 C 9 31, 12 24, 12 16 C 12 8, 10 2, 11 -6 C 12 -18, 15 -34, 23 -43 Z" fill="color-mix(in srgb, var(--accent) 12%, var(--surface))" stroke="var(--accent)" stroke-width="2"/>
+                                    <path id="rightLungAir" d="M 23 -37 C 31 -38, 40 -29, 43 -16 C 46 -3, 46 11, 43 24 C 41 37, 34 46, 25 48 C 19 49, 15 45, 14 38 C 13 30, 15 24, 15 17 C 15 9, 14 3, 15 -5 C 16 -16, 18 -29, 23 -37 Z" fill="var(--accent)" opacity="0"/>
+                                    <path d="M 45 -2 Q 30 14, 14 20" fill="none" stroke="color-mix(in srgb, var(--accent) 55%, transparent)" stroke-width="1.2"/>
+                                </g>
+                                <!-- Diaphragm line -->
+                                <path d="M -52 54 Q 0 66, 52 54" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-dasharray="5 3"/>
+                                <text id="lungStatus" x="0" y="84" fill="var(--muted)" font-size="12" text-anchor="middle" font-weight="700">Lungs: empty</text>
                             </g>
 
                             <!-- Labels -->
@@ -1097,7 +1111,7 @@
             flashFlowCue("inhaleArrow", "inhaleLabel", "inhale");
             flashFlow("inhale");
 
-            /* Animate lungs expanding — target the ellipses, not the translated group */
+            /* Animate lungs expanding — target the lung shapes, not the translated outer group */
             ["leftLung", "rightLung"].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) { el.classList.remove("lung-inhale"); void el.offsetWidth; el.classList.add("lung-inhale"); }
@@ -1142,7 +1156,7 @@
             flashFlowCue("exhaleArrow", "exhaleLabel", "exhale");
             flashFlow("exhale");
 
-            /* Animate lungs contracting — target the ellipses, not the translated group */
+            /* Animate lungs contracting — target the lung shapes, not the translated outer group */
             ["leftLung", "rightLung"].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) { el.classList.remove("lung-exhale"); void el.offsetWidth; el.classList.add("lung-exhale"); }
