@@ -410,6 +410,24 @@
             filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.22));
         }
 
+        /* ===== 3D apparatus shading: gradient stop colours ===== */
+        .bg-glow-1 { stop-color: color-mix(in srgb, var(--accent) 14%, transparent); }
+        .bg-glow-2 { stop-color: transparent; }
+
+        .lung-hi { stop-color: #ffd9e0; }
+        .lung-mid { stop-color: #f2a0b4; }
+        .lung-lo { stop-color: #cf5f7d; }
+        .lung-air-1 { stop-color: color-mix(in srgb, var(--accent) 70%, #ffffff); }
+        .lung-air-2 { stop-color: var(--accent); }
+        .heart-hi { stop-color: #ff8ea3; }
+        .heart-lo { stop-color: #cf1f3f; }
+        .body-hi { stop-color: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+        .body-lo { stop-color: color-mix(in srgb, var(--accent) 4%, var(--surface-2)); }
+        .stopper-lo { stop-color: #6b5136; }
+        .stopper-hi { stop-color: #b98a5c; }
+        .mouth-hi { stop-color: color-mix(in srgb, var(--accent) 42%, var(--surface)); }
+        .mouth-lo { stop-color: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+
         /* Reduce motion: drop looping/pulsing animations and shorten transitions,
            but keep a brief state change so the cue is still perceivable. */
         @media (prefers-reduced-motion: reduce) {
@@ -776,8 +794,78 @@
                     <div class="apparatus-row">
                         <div class="apparatus-svg-wrap">
                         <svg class="apparatus-svg" viewBox="0 0 700 430" xmlns="http://www.w3.org/2000/svg" aria-label="Breathing apparatus diagram showing two limewater flasks connected to a mouthpiece and a human torso with lungs">
+                            <defs>
+                                <!-- Background depth glow -->
+                                <radialGradient id="bgGlow" cx="50%" cy="36%" r="72%">
+                                    <stop offset="0" class="bg-glow-1"/>
+                                    <stop offset="1" class="bg-glow-2"/>
+                                </radialGradient>
+
+                                <!-- Glass shading and reflections -->
+                                <linearGradient id="glassShade" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0" stop-color="#000000" stop-opacity="0"/>
+                                    <stop offset="0.55" stop-color="#000000" stop-opacity="0.06"/>
+                                    <stop offset="1" stop-color="#000000" stop-opacity="0.30"/>
+                                </linearGradient>
+                                <linearGradient id="glassSheen" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/>
+                                    <stop offset="0.4" stop-color="#ffffff" stop-opacity="0.10"/>
+                                    <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+                                </linearGradient>
+                                <linearGradient id="liquidGloss" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0" stop-color="#ffffff" stop-opacity="0.4"/>
+                                    <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/>
+                                    <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+                                </linearGradient>
+
+                                <!-- Lung, air and heart shading -->
+                                <radialGradient id="lungGradL" cx="30%" cy="24%" r="84%">
+                                    <stop offset="0" class="lung-hi"/>
+                                    <stop offset="0.55" class="lung-mid"/>
+                                    <stop offset="1" class="lung-lo"/>
+                                </radialGradient>
+                                <radialGradient id="lungGradR" cx="70%" cy="24%" r="84%">
+                                    <stop offset="0" class="lung-hi"/>
+                                    <stop offset="0.55" class="lung-mid"/>
+                                    <stop offset="1" class="lung-lo"/>
+                                </radialGradient>
+                                <radialGradient id="lungAirGrad" cx="50%" cy="40%" r="72%">
+                                    <stop offset="0" class="lung-air-1"/>
+                                    <stop offset="1" class="lung-air-2"/>
+                                </radialGradient>
+                                <radialGradient id="heartGrad" cx="34%" cy="30%" r="82%">
+                                    <stop offset="0" class="heart-hi"/>
+                                    <stop offset="1" class="heart-lo"/>
+                                </radialGradient>
+                                <linearGradient id="bodyGrad" x1="0.2" y1="0" x2="0.8" y2="1">
+                                    <stop offset="0" class="body-hi"/>
+                                    <stop offset="1" class="body-lo"/>
+                                </linearGradient>
+
+                                <!-- Stopper and mouthpiece shading -->
+                                <linearGradient id="stopperGrad" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0" class="stopper-lo"/>
+                                    <stop offset="0.45" class="stopper-hi"/>
+                                    <stop offset="1" class="stopper-lo"/>
+                                </linearGradient>
+                                <linearGradient id="mouthGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0" class="mouth-hi"/>
+                                    <stop offset="1" class="mouth-lo"/>
+                                </linearGradient>
+
+                                <filter id="softShadow" x="-40%" y="-60%" width="180%" height="220%">
+                                    <feGaussianBlur stdDeviation="4"/>
+                                </filter>
+
+                                <!-- Arrow markers -->
+                                <marker id="arrowMuted" markerWidth="15" markerHeight="8" refX="12" refY="3.5" orient="auto"><path d="M0,0 L14,3.5 L0,7 Z" fill="var(--muted)"/></marker>
+                                <marker id="arrowFlashInhale" markerWidth="15" markerHeight="8" refX="12" refY="3.5" orient="auto"><path d="M0,0 L14,3.5 L0,7 Z" fill="var(--cue-inhale)"/></marker>
+                                <marker id="arrowFlashExhale" markerWidth="15" markerHeight="8" refX="12" refY="3.5" orient="auto"><path d="M0,0 L14,3.5 L0,7 Z" fill="var(--cue-exhale)"/></marker>
+                            </defs>
+
                             <!-- Background -->
                             <rect x="0" y="0" width="700" height="430" rx="18" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+                            <rect x="0" y="0" width="700" height="430" rx="18" fill="url(#bgGlow)" pointer-events="none"/>
 
                             <!-- Room air arrow -->
                             <text x="60" y="99" fill="var(--muted)" font-size="14" text-anchor="middle" font-weight="700">ROOM</text>
@@ -786,17 +874,30 @@
 
                             <!-- Flask A (inhaled air) — conical flask -->
                             <g>
-                                <!-- Base shadow -->
-                                <ellipse cx="170" cy="214" rx="56" ry="5" fill="rgba(0,0,0,0.22)"/>
+                                <!-- Soft cast shadow -->
+                                <ellipse cx="172" cy="217" rx="62" ry="8" fill="rgba(0,0,0,0.32)" filter="url(#softShadow)"/>
                                 <!-- Glass body — cone flares straight off the rectangular neck -->
                                 <path d="M 160 62 Q 158 62, 158 66 L 158 84 L 114 198 Q 112 208, 122 208 L 218 208 Q 228 208, 226 198 L 182 84 L 182 66 Q 182 62, 180 62 Z"
-                                      fill="color-mix(in srgb, var(--surface) 78%, transparent)" stroke="var(--border)" stroke-width="2"/>
-                                <!-- Glass highlight along the conical side -->
-                                <path d="M 153 92 L 124 188" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="5" stroke-linecap="round"/>
+                                      fill="color-mix(in srgb, var(--surface) 72%, transparent)" stroke="var(--border)" stroke-width="2"/>
+                                <!-- Curved form shadow on the right -->
+                                <path d="M 160 62 Q 158 62, 158 66 L 158 84 L 114 198 Q 112 208, 122 208 L 218 208 Q 228 208, 226 198 L 182 84 L 182 66 Q 182 62, 180 62 Z"
+                                      fill="url(#glassShade)" pointer-events="none"/>
                                 <!-- Liquid (nested cone, parallel walls, meniscus dip) -->
                                 <path id="flaskALiquid" d="M 143.6 128 Q 170 134, 196.4 128 L 223.4 198 Q 225 205, 217 205 L 123 205 Q 115 205, 116.6 198 L 143.6 128 Z" fill="rgba(200, 230, 255, 0.55)" stroke="none"/>
-                                <!-- Surface sheen -->
-                                <path d="M 146 126 Q 170 133, 194 126" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+                                <!-- Rounded liquid base -->
+                                <ellipse cx="170" cy="202" rx="44" ry="3.5" fill="rgba(0,0,0,0.16)"/>
+                                <!-- Liquid gloss -->
+                                <path d="M 143.6 128 Q 170 134, 196.4 128 L 223.4 198 Q 225 205, 217 205 L 123 205 Q 115 205, 116.6 198 L 143.6 128 Z" fill="url(#liquidGloss)" pointer-events="none"/>
+                                <!-- Glass front sheen -->
+                                <path d="M 160 62 Q 158 62, 158 66 L 158 84 L 114 198 Q 112 208, 122 208 L 218 208 Q 228 208, 226 198 L 182 84 L 182 66 Q 182 62, 180 62 Z"
+                                      fill="url(#glassSheen)" pointer-events="none"/>
+                                <!-- Specular highlights along the conical side -->
+                                <path d="M 153 92 L 124 188" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="5" stroke-linecap="round"/>
+                                <path d="M 150 100 L 143 128" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2.5" stroke-linecap="round"/>
+                                <!-- Meniscus / surface sheen -->
+                                <path d="M 146 126 Q 170 133, 194 126" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+                                <!-- Neck highlight -->
+                                <rect x="162" y="70" width="4" height="12" rx="2" fill="rgba(255,255,255,0.35)"/>
                             </g>
                             <text x="170" y="240" fill="var(--text-soft)" font-size="13" text-anchor="middle" font-weight="700">Flask A</text>
                             <text x="170" y="257" fill="var(--muted)" font-size="12" text-anchor="middle">Inhaled air</text>
@@ -807,17 +908,30 @@
 
                             <!-- Flask B (exhaled air) — conical flask -->
                             <g>
-                                <!-- Base shadow -->
-                                <ellipse cx="530" cy="214" rx="56" ry="5" fill="rgba(0,0,0,0.22)"/>
+                                <!-- Soft cast shadow -->
+                                <ellipse cx="532" cy="217" rx="62" ry="8" fill="rgba(0,0,0,0.32)" filter="url(#softShadow)"/>
                                 <!-- Glass body — cone flares straight off the rectangular neck -->
                                 <path d="M 520 62 Q 518 62, 518 66 L 518 84 L 474 198 Q 472 208, 482 208 L 578 208 Q 588 208, 586 198 L 542 84 L 542 66 Q 542 62, 540 62 Z"
-                                      fill="color-mix(in srgb, var(--surface) 78%, transparent)" stroke="var(--border)" stroke-width="2"/>
-                                <!-- Glass highlight along the conical side -->
-                                <path d="M 513 92 L 484 188" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="5" stroke-linecap="round"/>
+                                      fill="color-mix(in srgb, var(--surface) 72%, transparent)" stroke="var(--border)" stroke-width="2"/>
+                                <!-- Curved form shadow on the right -->
+                                <path d="M 520 62 Q 518 62, 518 66 L 518 84 L 474 198 Q 472 208, 482 208 L 578 208 Q 588 208, 586 198 L 542 84 L 542 66 Q 542 62, 540 62 Z"
+                                      fill="url(#glassShade)" pointer-events="none"/>
                                 <!-- Liquid (nested cone, parallel walls, meniscus dip) -->
                                 <path id="flaskBLiquid" d="M 503.6 128 Q 530 134, 556.4 128 L 583.4 198 Q 585 205, 577 205 L 483 205 Q 475 205, 476.6 198 L 503.6 128 Z" fill="rgba(200, 230, 255, 0.55)" stroke="none"/>
-                                <!-- Surface sheen -->
-                                <path d="M 506 126 Q 530 133, 554 126" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+                                <!-- Rounded liquid base -->
+                                <ellipse cx="530" cy="202" rx="44" ry="3.5" fill="rgba(0,0,0,0.16)"/>
+                                <!-- Liquid gloss -->
+                                <path d="M 503.6 128 Q 530 134, 556.4 128 L 583.4 198 Q 585 205, 577 205 L 483 205 Q 475 205, 476.6 198 L 503.6 128 Z" fill="url(#liquidGloss)" pointer-events="none"/>
+                                <!-- Glass front sheen -->
+                                <path d="M 520 62 Q 518 62, 518 66 L 518 84 L 474 198 Q 472 208, 482 208 L 578 208 Q 588 208, 586 198 L 542 84 L 542 66 Q 542 62, 540 62 Z"
+                                      fill="url(#glassSheen)" pointer-events="none"/>
+                                <!-- Specular highlights along the conical side -->
+                                <path d="M 513 92 L 484 188" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="5" stroke-linecap="round"/>
+                                <path d="M 510 100 L 503 128" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2.5" stroke-linecap="round"/>
+                                <!-- Meniscus / surface sheen -->
+                                <path d="M 506 126 Q 530 133, 554 126" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+                                <!-- Neck highlight -->
+                                <rect x="522" y="70" width="4" height="12" rx="2" fill="rgba(255,255,255,0.35)"/>
                             </g>
                             <text x="530" y="240" fill="var(--text-soft)" font-size="13" text-anchor="middle" font-weight="700">Flask B</text>
                             <text x="530" y="257" fill="var(--muted)" font-size="12" text-anchor="middle">Exhaled air</text>
@@ -827,10 +941,12 @@
                             <g id="bubblesB"></g>
 
                             <!-- Rubber stoppers -->
-                            <path d="M 165 40 L 175 40 L 178 68 L 162 68 Z" fill="#8a6b4a" stroke="#6b5136" stroke-width="1.5"/>
-                            <rect x="166" y="44" width="4" height="20" rx="2" fill="rgba(0,0,0,0.2)"/>
-                            <path d="M 525 40 L 535 40 L 538 68 L 522 68 Z" fill="#8a6b4a" stroke="#6b5136" stroke-width="1.5"/>
-                            <rect x="526" y="44" width="4" height="20" rx="2" fill="rgba(0,0,0,0.2)"/>
+                            <path d="M 165 40 L 175 40 L 178 68 L 162 68 Z" fill="url(#stopperGrad)" stroke="#5a4329" stroke-width="1.5"/>
+                            <ellipse cx="170" cy="40" rx="5" ry="2.2" fill="#c99a6c" stroke="#5a4329" stroke-width="1"/>
+                            <rect x="165.5" y="45" width="3" height="18" rx="1.5" fill="rgba(255,255,255,0.28)"/>
+                            <path d="M 525 40 L 535 40 L 538 68 L 522 68 Z" fill="url(#stopperGrad)" stroke="#5a4329" stroke-width="1.5"/>
+                            <ellipse cx="530" cy="40" rx="5" ry="2.2" fill="#c99a6c" stroke="#5a4329" stroke-width="1"/>
+                            <rect x="525.5" y="45" width="3" height="18" rx="1.5" fill="rgba(255,255,255,0.28)"/>
 
                             <!-- Tube from room into Flask A — dips into the liquid -->
                             <path d="M 95 130 Q 108 130, 108 170 L 108 192 Q 108 202, 170 202" fill="none" stroke="var(--muted)" stroke-width="3.5" stroke-linecap="round"/>
@@ -845,6 +961,12 @@
                             <path d="M 533 56 L 533 30 Q 533 24, 546 24 L 636 24" fill="none" stroke="var(--muted)" stroke-width="3.5" stroke-linecap="butt" marker-end="url(#arrowMuted)"/>
                             <text x="652" y="28" fill="var(--muted)" font-size="11" text-anchor="start" font-weight="700">AIR OUT</text>
 
+                            <!-- Glossy highlights along the tubes (cylindrical look) -->
+                            <path d="M 95 130 Q 108 130, 108 170 L 108 192 Q 108 202, 170 202" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" stroke-linecap="round" pointer-events="none"/>
+                            <path d="M 170 40 L 170 32 Q 170 20, 180 20 L 300 20" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.2" stroke-linecap="round" pointer-events="none"/>
+                            <path d="M 400 20 L 526 20 Q 526 20, 526 32 L 526 203" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.2" stroke-linecap="round" pointer-events="none"/>
+                            <path d="M 533 56 L 533 30 Q 533 24, 546 24 L 636 24" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" stroke-linecap="butt" pointer-events="none"/>
+
                             <!-- Flow-direction cues -->
                             <line id="inhaleArrow" x1="98" y1="166" x2="98" y2="206" stroke="var(--muted)" stroke-width="2" marker-end="url(#arrowMuted)"/>
                             <text id="inhaleLabel" x="90" y="170" fill="var(--muted)" font-size="11" text-anchor="end" font-weight="700">Inhale</text>
@@ -852,11 +974,13 @@
                             <text id="exhaleLabel" x="456" y="38" fill="var(--muted)" font-size="11" text-anchor="start" font-weight="700">Exhale</text>
 
                             <!-- Mouthpiece -->
-                            <rect x="300" y="4" width="100" height="32" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+                            <rect x="300" y="4" width="100" height="32" rx="8" fill="url(#mouthGrad)" stroke="var(--accent)" stroke-width="2"/>
+                            <rect x="304" y="7" width="92" height="7" rx="3.5" fill="rgba(255,255,255,0.28)"/>
                             <text x="350" y="24" fill="var(--text)" font-size="13" text-anchor="middle" font-weight="700">Mouthpiece</text>
 
                             <!-- Connection: mouthpiece airway down to the chest -->
                             <path d="M 350 36 L 350 116 Q 350 138, 366 148 L 396 168 Q 410 178, 410 196 L 410 232 Q 410 250, 394 256 L 354 264" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M 350 36 L 350 116 Q 350 138, 366 148 L 396 168 Q 410 178, 410 196 L 410 232 Q 410 250, 394 256 L 354 264" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="1.1" stroke-linecap="round" pointer-events="none"/>
 
                             <!-- Air-flow highlight overlays: bright dashes travel along the
                                  tubes in the direction the air moves during each breath -->
@@ -879,43 +1003,58 @@
 
                             <!-- Lung model: a human head and torso with anatomically shaped lungs -->
                             <g id="lungModel" class="lungs-empty" transform="translate(350, 315)">
+                                <!-- Cast shadow under the torso -->
+                                <ellipse cx="0" cy="74" rx="54" ry="8" fill="rgba(0,0,0,0.2)" filter="url(#softShadow)"/>
+
                                 <!-- Body silhouette (head, neck, torso) -->
-                                <g fill="color-mix(in srgb, var(--accent) 6%, var(--surface-2))" stroke="color-mix(in srgb, var(--accent) 38%, transparent)" stroke-width="2" stroke-linejoin="round">
+                                <g fill="url(#bodyGrad)" stroke="color-mix(in srgb, var(--accent) 40%, transparent)" stroke-width="2" stroke-linejoin="round">
                                     <ellipse cx="0" cy="-86" rx="20" ry="22"/>
                                     <path d="M -11 -65 L -11 -53 C -20 -52, -34 -49, -47 -40 C -58 -33, -62 -22, -62 -8 L -58 30 Q -56 68, -30 68 L 30 68 Q 56 68, 58 30 L 62 -8 C 62 -22, 58 -33, 47 -40 C 34 -49, 20 -52, 11 -53 L 11 -65 Z"/>
                                 </g>
+                                <!-- Head highlight (spherical sheen) -->
+                                <ellipse cx="-6" cy="-92" rx="7" ry="10" fill="rgba(255,255,255,0.22)"/>
+
                                 <!-- Trachea and bronchi -->
                                 <path d="M 0 -66 L 0 -24" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round"/>
                                 <path d="M 0 -26 C 0 -16, 6 -16, 14 -12" fill="none" stroke="var(--accent)" stroke-width="5.5" stroke-linecap="round"/>
                                 <path d="M 0 -26 C 0 -16, -6 -16, -14 -12" fill="none" stroke="var(--accent)" stroke-width="5.5" stroke-linecap="round"/>
+                                <!-- Airway gloss -->
+                                <path d="M -1.5 -64 L -1.5 -26" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.6" stroke-linecap="round"/>
+
                                 <!-- Heart between the lungs -->
-                                <path d="M 1 8 C -4 2, -10 5, -8 12 C -6 18, 1 22, 1 22 C 1 22, 8 18, 10 12 C 12 5, 6 2, 1 8 Z" fill="color-mix(in srgb, var(--danger) 22%, var(--surface))" stroke="color-mix(in srgb, var(--danger) 45%, transparent)" stroke-width="1.5"/>
+                                <path d="M 1 8 C -4 2, -10 5, -8 12 C -6 18, 1 22, 1 22 C 1 22, 8 18, 10 12 C 12 5, 6 2, 1 8 Z" fill="url(#heartGrad)" stroke="#b3183a" stroke-width="1.5"/>
+                                <ellipse cx="-2.5" cy="8.5" rx="2.4" ry="1.5" fill="rgba(255,255,255,0.5)"/>
+
                                 <!-- Left lung -->
                                 <g id="leftLung">
-                                    <path d="M -23 -43 C -33 -44, -44 -34, -48 -18 C -51 -4, -51 12, -48 26 C -45 41, -37 52, -26 54 C -18 55, -11 49, -10 40 C -9 31, -12 24, -12 16 C -12 8, -10 2, -11 -6 C -12 -18, -15 -34, -23 -43 Z" fill="color-mix(in srgb, var(--accent) 12%, var(--surface))" stroke="var(--accent)" stroke-width="2"/>
-                                    <path id="leftLungAir" d="M -23 -37 C -31 -38, -40 -29, -43 -16 C -46 -3, -46 11, -43 24 C -41 37, -34 46, -25 48 C -19 49, -15 45, -14 38 C -13 30, -15 24, -15 17 C -15 9, -14 3, -15 -5 C -16 -16, -18 -29, -23 -37 Z" fill="var(--accent)" opacity="0"/>
-                                    <path d="M -45 -2 Q -30 14, -14 20" fill="none" stroke="color-mix(in srgb, var(--accent) 55%, transparent)" stroke-width="1.2"/>
+                                    <path d="M -23 -43 C -33 -44, -44 -34, -48 -18 C -51 -4, -51 12, -48 26 C -45 41, -37 52, -26 54 C -18 55, -11 49, -10 40 C -9 31, -12 24, -12 16 C -12 8, -10 2, -11 -6 C -12 -18, -15 -34, -23 -43 Z" fill="url(#lungGradL)" stroke="color-mix(in srgb, #cf5f7d 70%, var(--text))" stroke-width="2"/>
+                                    <path id="leftLungAir" d="M -23 -37 C -31 -38, -40 -29, -43 -16 C -46 -3, -46 11, -43 24 C -41 37, -34 46, -25 48 C -19 49, -15 45, -14 38 C -13 30, -15 24, -15 17 C -15 9, -14 3, -15 -5 C -16 -16, -18 -29, -23 -37 Z" fill="url(#lungAirGrad)" opacity="0"/>
+                                    <!-- Bronchial tree -->
+                                    <path d="M -14 -12 C -18 -2, -22 8, -26 20 M -20 2 C -28 0, -33 -4, -38 -8 M -24 15 C -30 18, -36 19, -42 17 M -17 -4 C -12 -8, -10 -14, -10 -18" fill="none" stroke="color-mix(in srgb, var(--accent) 72%, #ffffff)" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/>
+                                    <!-- Lobar fissure -->
+                                    <path d="M -46 -6 Q -30 4, -13 6" fill="none" stroke="rgba(120,40,60,0.28)" stroke-width="1.2"/>
+                                    <!-- Glossy sheen -->
+                                    <path d="M -40 -26 C -44 -16, -45 -2, -44 12 C -43 20, -41 26, -38 30" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round"/>
                                 </g>
                                 <!-- Right lung -->
                                 <g id="rightLung">
-                                    <path d="M 23 -43 C 33 -44, 44 -34, 48 -18 C 51 -4, 51 12, 48 26 C 45 41, 37 52, 26 54 C 18 55, 11 49, 10 40 C 9 31, 12 24, 12 16 C 12 8, 10 2, 11 -6 C 12 -18, 15 -34, 23 -43 Z" fill="color-mix(in srgb, var(--accent) 12%, var(--surface))" stroke="var(--accent)" stroke-width="2"/>
-                                    <path id="rightLungAir" d="M 23 -37 C 31 -38, 40 -29, 43 -16 C 46 -3, 46 11, 43 24 C 41 37, 34 46, 25 48 C 19 49, 15 45, 14 38 C 13 30, 15 24, 15 17 C 15 9, 14 3, 15 -5 C 16 -16, 18 -29, 23 -37 Z" fill="var(--accent)" opacity="0"/>
-                                    <path d="M 45 -2 Q 30 14, 14 20" fill="none" stroke="color-mix(in srgb, var(--accent) 55%, transparent)" stroke-width="1.2"/>
+                                    <path d="M 23 -43 C 33 -44, 44 -34, 48 -18 C 51 -4, 51 12, 48 26 C 45 41, 37 52, 26 54 C 18 55, 11 49, 10 40 C 9 31, 12 24, 12 16 C 12 8, 10 2, 11 -6 C 12 -18, 15 -34, 23 -43 Z" fill="url(#lungGradR)" stroke="color-mix(in srgb, #cf5f7d 70%, var(--text))" stroke-width="2"/>
+                                    <path id="rightLungAir" d="M 23 -37 C 31 -38, 40 -29, 43 -16 C 46 -3, 46 11, 43 24 C 41 37, 34 46, 25 48 C 19 49, 15 45, 14 38 C 13 30, 15 24, 15 17 C 15 9, 14 3, 15 -5 C 16 -16, 18 -29, 23 -37 Z" fill="url(#lungAirGrad)" opacity="0"/>
+                                    <!-- Bronchial tree -->
+                                    <path d="M 14 -12 C 18 -2, 22 8, 26 20 M 20 2 C 28 0, 33 -4, 38 -8 M 24 15 C 30 18, 36 19, 42 17 M 17 -4 C 12 -8, 10 -14, 10 -18" fill="none" stroke="color-mix(in srgb, var(--accent) 72%, #ffffff)" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/>
+                                    <!-- Lobar fissure -->
+                                    <path d="M 46 -6 Q 30 4, 13 6" fill="none" stroke="rgba(120,40,60,0.28)" stroke-width="1.2"/>
+                                    <!-- Glossy sheen -->
+                                    <path d="M 40 -26 C 44 -16, 45 -2, 44 12 C 43 20, 41 26, 38 30" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round"/>
                                 </g>
-                                <!-- Diaphragm line -->
+                                <!-- Diaphragm (dome muscle) -->
+                                <path d="M -50 55 Q 0 70, 50 55 Q 38 66, 0 70 Q -38 66, -50 55 Z" fill="color-mix(in srgb, var(--accent-2) 16%, transparent)"/>
                                 <path d="M -52 54 Q 0 66, 52 54" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-dasharray="5 3"/>
                                 <text id="lungStatus" x="0" y="84" fill="var(--muted)" font-size="12" text-anchor="middle" font-weight="700">Lungs: empty</text>
                             </g>
 
                             <!-- Labels -->
                             <text x="350" y="412" fill="var(--muted)" font-size="12" text-anchor="middle" font-style="italic">Click Inhale or Exhale below</text>
-
-                            <!-- Arrow markers -->
-                            <defs>
-                                <marker id="arrowMuted" markerWidth="15" markerHeight="8" refX="12" refY="3.5" orient="auto"><path d="M0,0 L14,3.5 L0,7 Z" fill="var(--muted)"/></marker>
-                                <marker id="arrowFlashInhale" markerWidth="15" markerHeight="8" refX="12" refY="3.5" orient="auto"><path d="M0,0 L14,3.5 L0,7 Z" fill="var(--cue-inhale)"/></marker>
-                                <marker id="arrowFlashExhale" markerWidth="15" markerHeight="8" refX="12" refY="3.5" orient="auto"><path d="M0,0 L14,3.5 L0,7 Z" fill="var(--cue-exhale)"/></marker>
-                            </defs>
                         </svg>
                         </div>
 
