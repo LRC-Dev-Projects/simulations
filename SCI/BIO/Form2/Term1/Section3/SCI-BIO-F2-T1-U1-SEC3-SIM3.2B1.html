@@ -428,6 +428,40 @@
         .mouth-hi { stop-color: color-mix(in srgb, var(--accent) 42%, var(--surface)); }
         .mouth-lo { stop-color: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
 
+        /* Flask status badges: larger, high-contrast pills */
+        #flaskAStatusBg, #flaskBStatusBg {
+            fill: color-mix(in srgb, var(--accent) 12%, var(--surface));
+            stroke: color-mix(in srgb, var(--accent) 40%, transparent);
+            stroke-width: 1;
+            transition: fill 0.3s ease, stroke 0.3s ease;
+        }
+        #flaskAStatus, #flaskBStatus {
+            font-size: 12.5px;
+            font-weight: 800;
+            font-style: normal;
+            fill: var(--text);
+            transition: fill 0.3s ease;
+        }
+        /* Flask B status colour follows its state */
+        .status-cloudy #flaskBStatusBg {
+            fill: color-mix(in srgb, var(--cue-exhale) 18%, var(--surface));
+            stroke: color-mix(in srgb, var(--cue-exhale) 60%, transparent);
+        }
+        .status-milky #flaskBStatusBg {
+            fill: color-mix(in srgb, var(--cue-inhale) 18%, var(--surface));
+            stroke: color-mix(in srgb, var(--cue-inhale) 60%, transparent);
+        }
+        .status-cloudy #flaskBStatus { fill: var(--cue-exhale); }
+        .status-milky #flaskBStatus { fill: var(--cue-inhale); }
+        /* Pulse the badge whenever Flask B's status changes */
+        .status-flash { animation: statusPulse 0.7s ease; transform-box: fill-box; transform-origin: center; }
+        @keyframes statusPulse {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.12); }
+            60% { transform: scale(0.98); }
+            100% { transform: scale(1); }
+        }
+
         /* Reduce motion: drop looping/pulsing animations and shorten transitions,
            but keep a brief state change so the cue is still perceivable. */
         @media (prefers-reduced-motion: reduce) {
@@ -436,6 +470,7 @@
             .hint-nudge { animation: none; }
             .bubble-anim { animation-duration: 0.01s; }
             .lung-inhale, .lung-exhale { animation-duration: 0.01s; }
+            .status-flash { animation: none; }
             /* Keep the flow highlight visible as static dashes */
             #inhaleFlow.flow-active .flow-line,
             #exhaleFlow.flow-active .flow-line { animation: none; }
@@ -901,7 +936,10 @@
                             </g>
                             <text x="170" y="240" fill="var(--text-soft)" font-size="13" text-anchor="middle" font-weight="700">Flask A</text>
                             <text x="170" y="257" fill="var(--muted)" font-size="12" text-anchor="middle">Inhaled air</text>
-                            <text id="flaskAStatus" x="170" y="272" fill="var(--muted)" font-size="11" text-anchor="middle" font-style="italic">Liquid: clear limewater</text>
+                            <g id="flaskAStatusWrap">
+                                <rect id="flaskAStatusBg" x="85" y="261" width="170" height="20" rx="10"/>
+                                <text id="flaskAStatus" x="170" y="276" text-anchor="middle">Liquid: clear limewater</text>
+                            </g>
 
                             <!-- Bubbles container A -->
                             <g id="bubblesA"></g>
@@ -935,7 +973,10 @@
                             </g>
                             <text x="530" y="240" fill="var(--text-soft)" font-size="13" text-anchor="middle" font-weight="700">Flask B</text>
                             <text x="530" y="257" fill="var(--muted)" font-size="12" text-anchor="middle">Exhaled air</text>
-                            <text id="flaskBStatus" x="530" y="272" fill="var(--muted)" font-size="11" text-anchor="middle" font-style="italic">Liquid: clear limewater</text>
+                            <g id="flaskBStatusWrap">
+                                <rect id="flaskBStatusBg" x="445" y="261" width="170" height="20" rx="10"/>
+                                <text id="flaskBStatus" x="530" y="276" text-anchor="middle">Liquid: clear limewater</text>
+                            </g>
 
                             <!-- Bubbles container B -->
                             <g id="bubblesB"></g>
@@ -1105,6 +1146,24 @@
             /* Set the opening prompt and lung state for the breathing cycle */
             updateBreathHint();
             updateLungFill();
+
+            /* Size the status pills to their text */
+            syncStatusBadge("flaskAStatus", "flaskAStatusBg");
+            syncStatusBadge("flaskBStatus", "flaskBStatusBg");
+        }
+
+        /* --- Fit a status pill behind its label --- */
+        function syncStatusBadge(textId, bgId) {
+            const text = document.getElementById(textId);
+            const bg = document.getElementById(bgId);
+            if (!text || !bg) return;
+            let len = 0;
+            try { len = text.getComputedTextLength(); } catch (err) { len = 0; }
+            if (!len || !isFinite(len)) len = (text.textContent || "").length * 6.6;
+            const width = Math.max(len + 22, 60);
+            const cx = parseFloat(text.getAttribute("x")) || 0;
+            bg.setAttribute("x", (cx - width / 2).toFixed(1));
+            bg.setAttribute("width", width.toFixed(1));
         }
 
         function updateScrollPrompt() {
@@ -1306,7 +1365,7 @@
             playSound("bubble");
 
             /* Update Flask B opacity based on exhale count */
-            updateFlaskB();
+            updateFlaskB(true);
 
             /* Show Check My Understanding once Flask B is milky */
             if (exhaleCount === 3) {
@@ -1333,7 +1392,7 @@
         }
 
         /* --- Flask B opacity update --- */
-        function updateFlaskB() {
+        function updateFlaskB(animate) {
             const liquid = document.getElementById("flaskBLiquid");
             if (!liquid) return;
 
@@ -1372,6 +1431,19 @@
                     : "Liquid: clear limewater";
             const status = document.getElementById("flaskBStatus");
             if (status) status.textContent = statusText;
+
+            /* Recolour the pill and pulse it whenever the status changes */
+            const wrap = document.getElementById("flaskBStatusWrap");
+            if (wrap) {
+                wrap.classList.toggle("status-cloudy", exhaleCount >= 1 && exhaleCount < 3);
+                wrap.classList.toggle("status-milky", exhaleCount >= 3);
+            }
+            syncStatusBadge("flaskBStatus", "flaskBStatusBg");
+            if (animate && wrap) {
+                wrap.classList.remove("status-flash");
+                void wrap.getBoundingClientRect();
+                wrap.classList.add("status-flash");
+            }
         }
 
         /* --- Spawn bubble circles inside a flask group --- */
