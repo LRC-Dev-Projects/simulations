@@ -400,6 +400,29 @@
             margin-top: 10px;
         }
 
+        .instruction-figure {
+            margin: 18px auto 0;
+            max-width: 340px;
+            text-align: center;
+        }
+
+        .instruction-figure svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+        }
+
+        .instruction-figure figcaption {
+            margin-top: 8px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: var(--text-soft);
+        }
+
         .volume-sliders {
             margin-top: 18px;
         }
@@ -1527,7 +1550,108 @@
                 list.appendChild(li);
             });
 
-            dom.instructionsBody.replaceChildren(intro, list);
+            const figure = createPulseGuideFigure();
+
+            dom.instructionsBody.replaceChildren(intro, list, figure);
+        }
+
+        /* Small diagram: two fingertips feel the pulse on the side of the neck
+           just below the jaw, while the other hand presses the TAP button.
+           Inline SVG keeps the sim fully offline and sharp at any size. */
+        function createPulseGuideFigure() {
+            const figure = document.createElement("figure");
+            figure.className = "instruction-figure";
+            figure.innerHTML = `
+                <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg"
+                     role="img" aria-labelledby="pulseGuideTitle">
+                    <title id="pulseGuideTitle">One hand rests two fingers on the side of the neck just below the jaw to feel the pulse, while the other hand presses the TAP button</title>
+
+                    <defs>
+                        <filter id="pulseGuideHand" x="-25%" y="-25%" width="150%" height="150%">
+                            <feMorphology in="SourceAlpha" operator="dilate" radius="2.4" result="expanded"/>
+                            <feFlood flood-color="#c98d68" result="outlineColor"/>
+                            <feComposite in="outlineColor" in2="expanded" operator="in" result="outline"/>
+                            <feMerge>
+                                <feMergeNode in="outline"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+
+                    <line x1="240" y1="26" x2="240" y2="284" style="stroke: var(--border)"
+                          stroke-width="2" stroke-dasharray="6 7"/>
+
+                    <!-- Left: head, neck and shoulders -->
+                    <g>
+                        <ellipse cx="88" cy="78" rx="50" ry="58" fill="#5b4636"/>
+                        <path d="M28 254 Q64 198 95 198 Q126 198 162 254 Z"
+                              fill="#6b7a99" stroke="#55617a" stroke-width="3"/>
+                        <rect x="74" y="126" width="42" height="74" rx="10"
+                              fill="#f6c8a6" stroke="#c98d68" stroke-width="3"/>
+                        <ellipse cx="90" cy="88" rx="43" ry="51"
+                                 fill="#f6c8a6" stroke="#c98d68" stroke-width="3"/>
+                        <g fill="none" stroke="#a9714b" stroke-width="2.5" stroke-linecap="round">
+                            <path d="M60 74 q11 -7 22 0"/>
+                            <path d="M98 74 q11 -7 22 0"/>
+                            <path d="M62 86 q9 6 18 0"/>
+                            <path d="M100 86 q9 6 18 0"/>
+                            <path d="M90 96 q-4 9 4 10"/>
+                            <path d="M76 114 q14 7 28 0"/>
+                        </g>
+                        <ellipse cx="132" cy="100" rx="9" ry="13"
+                                 fill="#f6c8a6" stroke="#c98d68" stroke-width="3"/>
+                        <path d="M132 96 q6 4 0 9" fill="none" stroke="#c98d68"
+                              stroke-width="2" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Measuring hand: two fingertips on the neck -->
+                    <g filter="url(#pulseGuideHand)">
+                        <rect x="168" y="112" width="62" height="88" rx="31" fill="#f6c8a6"/>
+                        <g transform="rotate(7 212 132)">
+                            <rect x="112" y="120" width="100" height="24" rx="12" fill="#f6c8a6"/>
+                            <ellipse cx="123" cy="132" rx="8" ry="6" fill="#f4b49c"/>
+                        </g>
+                        <g transform="rotate(1 212 159)">
+                            <rect x="110" y="146" width="102" height="26" rx="13" fill="#f6c8a6"/>
+                            <ellipse cx="121" cy="159" rx="8" ry="6" fill="#f4b49c"/>
+                        </g>
+                        <rect x="170" y="180" width="34" height="20" rx="10"
+                              transform="rotate(18 187 190)" fill="#f6c8a6"/>
+                    </g>
+
+                    <!-- Right: TAP button -->
+                    <rect x="300" y="225" width="130" height="58" rx="16"
+                          style="fill: var(--accent)" stroke="#0b7fb8" stroke-width="3"/>
+                    <text x="365" y="262" text-anchor="middle" font-family="inherit"
+                          font-size="18" font-weight="800" fill="#ffffff">TAP</text>
+
+                    <!-- Tapping hand pressing the button -->
+                    <g filter="url(#pulseGuideHand)">
+                        <rect x="310" y="95" width="100" height="85" rx="40" fill="#f6c8a6"/>
+                        <g transform="rotate(25 303 159)">
+                            <rect x="292" y="130" width="22" height="58" rx="11" fill="#f6c8a6"/>
+                        </g>
+                        <g>
+                            <rect x="318" y="160" width="22" height="72" rx="11" fill="#f6c8a6"/>
+                            <ellipse cx="329" cy="222" rx="6" ry="8" fill="#f4b49c"/>
+                        </g>
+                        <g>
+                            <rect x="344" y="160" width="22" height="78" rx="11" fill="#f6c8a6"/>
+                            <ellipse cx="355" cy="228" rx="6" ry="8" fill="#f4b49c"/>
+                        </g>
+                        <g>
+                            <rect x="370" y="160" width="22" height="72" rx="11" fill="#f6c8a6"/>
+                            <ellipse cx="381" cy="222" rx="6" ry="8" fill="#f4b49c"/>
+                        </g>
+                        <g>
+                            <rect x="396" y="160" width="20" height="58" rx="10" fill="#f6c8a6"/>
+                            <ellipse cx="406" cy="210" rx="6" ry="7" fill="#f4b49c"/>
+                        </g>
+                    </g>
+                </svg>
+                <figcaption>Feel for the pulse on the side of your neck just below the jaw with two fingers, then tap the TAP button with your other hand.</figcaption>
+            `;
+            return figure;
         }
 
         function hasActiveModal() {
