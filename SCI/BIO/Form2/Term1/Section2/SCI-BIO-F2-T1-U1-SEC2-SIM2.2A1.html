@@ -1912,7 +1912,7 @@
             const circle = document.getElementById("pulseCircle");
             if (!circle) return;
             circle.classList.remove("beat-pulse");
-            void circle.offsetWidth;   // force reflow so the animation restarts
+            void circle.getBoundingClientRect().width;   // force reflow so the animation restarts (offsetWidth is undefined on SVG)
             circle.classList.add("beat-pulse");
         }
 
