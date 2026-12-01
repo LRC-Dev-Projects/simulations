@@ -625,9 +625,14 @@
         .pulse-circle {
             width: 100px;
             height: 100px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #e11d48;
+            overflow: visible;
             transition: none;
+            filter: drop-shadow(0 0 18px rgba(225, 29, 72, 0.45));
+        }
+
+        .pulse-circle path {
+            fill: currentColor;
         }
 
         .pulse-circle.beat-pulse {
@@ -635,13 +640,13 @@
         }
 
         .pulse-circle.flash-green {
-            background: var(--success);
-            box-shadow: 0 0 40px color-mix(in srgb, var(--success) 50%, transparent);
+            color: var(--success);
+            filter: drop-shadow(0 0 20px color-mix(in srgb, var(--success) 50%, transparent));
         }
 
         .pulse-circle.flash-red {
-            background: var(--danger);
-            box-shadow: 0 0 40px color-mix(in srgb, var(--danger) 50%, transparent);
+            color: var(--danger);
+            filter: drop-shadow(0 0 20px color-mix(in srgb, var(--danger) 50%, transparent));
         }
 
         @keyframes pulseBeat {
@@ -1727,7 +1732,9 @@
                     <div class="timer-display" id="timerDisplay">1:00</div>
                     <div class="pulse-ring-wrap">
                         <div class="pulse-outer-ring"></div>
-                        <div class="pulse-circle" id="pulseCircle"></div>
+                        <svg class="pulse-circle" id="pulseCircle" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
                     </div>
                     <div class="tap-count-display">Your taps: <span id="tapCountDisplay">0</span></div>
                     <button class="tap-btn" id="tapBtn" disabled>
