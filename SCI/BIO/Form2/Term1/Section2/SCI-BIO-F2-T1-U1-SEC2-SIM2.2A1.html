@@ -2437,11 +2437,11 @@
                             <div class="assessment-feedback" id="q2fb"></div>
                         </div>
 
-                        <div class="assessment-q" data-correct="0">
+                        <div class="assessment-q" data-correct="1">
                             <h4>Question 3: When measuring your own pulse after practising with this tool, which safe point on your body should you use?</h4>
                             <div class="choice-list">
                                 <div class="choice-item" data-idx="0"><input type="radio" name="q3" id="q3a"><label for="q3a">The inside of the wrist</label></div>
-                                <div class="choice-item" data-idx="1"><input type="radio" name="q3" id="q3b"><label for="q3b">The side of the neck</label></div>
+                                <div class="choice-item" data-idx="1"><input type="radio" name="q3" id="q3b"><label for="q3b">The inside of the neck</label></div>
                                 <div class="choice-item" data-idx="2"><input type="radio" name="q3" id="q3c"><label for="q3c">The temple</label></div>
                             </div>
                             <div class="assessment-feedback" id="q3fb"></div>
@@ -2586,13 +2586,13 @@
             const correctFeedback = [
                 "The observation is correct. Pulse rate is the number of beats counted in exactly one minute.",
                 "That is accurate. Precision in measurement requires careful observation.",
-                "Correct. The wrist is the safest and most accessible point for student self-measurement.",
+                "Correct. The inside of the neck, just below the jaw, is a good point for feeling your pulse.",
                 "Correct. This is the standard scientific unit used for recording both heart rate and pulse rate."
             ];
             const wrongFeedback = [
                 "Not quite. If 72 beats are counted in exactly 60 seconds, the pulse rate is 72 beats per minute — the count in one minute is the rate.",
                 "Not quite. Talking or losing focus can cause you to miss a beat or add an extra count, making your data inaccurate.",
-                "Not quite. The inside of the wrist is the safest and most accessible point for student self-measurement.",
+                "Not quite. The correct answer is the inside of the neck, just below the jaw, where the pulse can be felt.",
                 "Not quite. bpm stands for beats per minute — the standard scientific unit for recording heart rate and pulse rate."
             ];
             document.querySelectorAll(".assessment-q input[type='radio']").forEach((r) => r.disabled = true);
