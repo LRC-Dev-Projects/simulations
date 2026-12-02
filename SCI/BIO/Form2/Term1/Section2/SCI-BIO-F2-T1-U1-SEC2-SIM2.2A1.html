@@ -605,21 +605,11 @@
             margin-bottom: 24px;
         }
 
-        .pulse-config label {
-            font-weight: 700;
+        .pulse-config-note {
+            max-width: 560px;
+            margin: 0 auto;
             color: var(--text-soft);
-            margin-right: 10px;
-        }
-
-        .bpm-select {
-            padding: 10px 16px;
-            border-radius: 999px;
-            border: 1px solid var(--border);
-            background: var(--surface-2);
-            color: var(--text);
-            font-weight: 700;
-            font-size: 1rem;
-            cursor: pointer;
+            line-height: 1.6;
         }
 
         .pulse-stage {
@@ -660,16 +650,6 @@
 
         .pulse-circle.beat-pulse {
             animation: pulseBeat var(--beat-duration, 0.45s) ease-out;
-        }
-
-        .pulse-circle.flash-green {
-            color: var(--success);
-            filter: drop-shadow(0 0 20px color-mix(in srgb, var(--success) 50%, transparent));
-        }
-
-        .pulse-circle.flash-red {
-            color: var(--danger);
-            filter: drop-shadow(0 0 20px color-mix(in srgb, var(--danger) 50%, transparent));
         }
 
         @keyframes pulseBeat {
@@ -924,81 +904,9 @@
 
         
 
-        .graph-container {
-            width: 100%;
-            max-width: 520px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            background: color-mix(in srgb, var(--surface-2) 35%, transparent);
-            padding: 10px 12px 8px;
-        }
-
-        #pulseGraph {
-            width: 100%;
-            height: 120px;
-            display: block;
-        }
-
-        #pulseGraph .grid-line {
-            stroke: var(--border);
-            stroke-width: 1;
-        }
-
-        #pulseGraph .axis-line {
-            stroke: var(--muted);
-            stroke-width: 2;
-        }
-
-        #pulseGraph .ekg-line {
-            stroke: var(--success);
-            stroke-width: 2;
-            fill: none;
-        }
-
-        #pulseGraph .tap-mark {
-            fill: var(--accent);
-        }
-
-        #pulseGraph .now-line {
-            stroke: var(--warning);
-            stroke-width: 2;
-        }
-
-        .graph-legend {
-            display: flex;
-            justify-content: center;
-            gap: 22px;
-            margin-top: 6px;
-            font-size: 0.82rem;
-            color: var(--text-soft);
-        }
-
-        .legend-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .legend-swatch {
-            width: 14px;
-            height: 10px;
-            border-radius: 3px;
-            display: inline-block;
-        }
-
-        .legend-actual {
-            background: var(--success);
-        }
-
-        .legend-taps {
-            background: var(--accent);
-        }
-
-    
-        /* Pre-start: the graph, tap counter and TAP button stay
-           hidden until the 60 s timer is actually started, so the config
-           screen shows only the BPM selector, the timer and the start button. */
-        .pulse-stage.pre-start .graph-container,
+        /* Pre-start: the tap counter and TAP button stay hidden until the
+           60 s timer is actually started, so the config screen shows only
+           the guidance, the timer and the start button. */
         .pulse-stage.pre-start .tap-count-display,
         .pulse-stage.pre-start .tap-btn {
             display: none;
@@ -1133,18 +1041,18 @@
             templateVersion: "2.2.1",
             simId: "SCI-BIO-F2-T1-U1-SEC2-SIM2.2A1",
             title: "Stopwatch and Pulse Counter",
-            subtitle: "Measure pulse safely and record data",
+            subtitle: "Count your own pulse in one minute",
             badgeText: "BIO",
             homeEyebrow: "Integrated Science - Biology",
             homeDescription:
-                "Practice counting a pulse for 60 seconds accurately. Watch the animated pulse and tap along with each beat, then compare your count to the actual rate.",
+                "Find your pulse and count it for 60 seconds. Tap the button or press Spacebar each time you feel a beat, then read your pulse rate in beats per minute.",
             instructions: [
-                "Choose a BPM (beats per minute) rate and click Start.",
-                "A pulsing circle and audio tone will beat at the chosen rate.",
-                "Click the Tap button (or press the Spacebar) every time you see or hear a beat.",
-                "After 60 seconds your count is compared to the actual number of beats.",
-                "Accuracy within 2 beats is considered correct.",
-                "Use the Reset button at any time to restart."
+                "Sit still and find your pulse using the diagram below (two fingers on the side of your neck, just below the jaw).",
+                "When you are ready, click Start 60 s Timer.",
+                "Tap the TAP button (or press the Spacebar) every time you feel a beat.",
+                "Keep counting silently until the timer reaches 0:00.",
+                "Your total number of taps is your pulse rate in beats per minute (bpm).",
+                "Use the Reset button at any time to restart and count again."
             ]
         };
 
@@ -1764,7 +1672,7 @@
                 closeInstructionsModal();
                 closeResetConfirmModal();
             }
-            if (event.key === " " && !event.repeat && (simState.phase === "running" || simState.phase === "results")) {
+            if (event.key === " " && !event.repeat && simState.phase === "running") {
                 const target = event.target;
                 const onEditable = target.closest("input, select, textarea");
                 if (onEditable && onEditable.id !== "tapBtn") return;
@@ -1808,18 +1716,12 @@
 
         let simState = {
             phase: "config",    // config | running | results
-            bpm: 80,
             duration: 60,
             timeLeft: 60,
             tapCount: 0,
-            totalBeats: 0,
-            beatTimes: [],
             tapTimes: [],
             pulseStartTime: 0,
-            nextBeat: 1,        // next beat index to emit (beat k is due at pulseStartTime + k * interval)
-            nextTone: 1,        // next beat index whose tone has been queued
-            audioBase: null,    // AudioContext time corresponding to pulseStartTime
-            graphFrame: null,
+            timerFrame: null,
             paused: false,
             pauseStart: 0,
             pausedTotal: 0,
@@ -1832,26 +1734,9 @@
             simContent.innerHTML = `
                 <button type="button" id="backToSim" class="back-to-sim" aria-label="Back to sim">Back to Sim &#8595;</button>
                 <div class="pulse-config">
-                    <label for="bpmSelect">Pulse rate (BPM):</label>
-                    <select id="bpmSelect" class="bpm-select">
-                        <option value="60">60 bpm</option>
-                        <option value="70">70 bpm</option>
-                        <option value="72">72 bpm</option>
-                        <option value="80" selected>80 bpm</option>
-                        <option value="90">90 bpm</option>
-                        <option value="100">100 bpm</option>
-                        <option value="110">110 bpm</option>
-                        <option value="120">120 bpm</option>
-                    </select>
+                    <p class="pulse-config-note">Find your pulse using the diagram in Help. When you are ready, start the timer and tap every time you feel a beat.</p>
                 </div>
                 <div class="pulse-stage pre-start">
-                    <div class="graph-container" id="graphContainer">
-                        <svg id="pulseGraph" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
-                        <div class="graph-legend">
-                            <span class="legend-item"><span class="legend-swatch legend-actual"></span> Actual pulse</span>
-                            <span class="legend-item"><span class="legend-swatch legend-taps"></span> Your taps</span>
-                        </div>
-                    </div>
                     <div class="pause-indicator" id="pauseIndicator">Paused</div>
                     <div class="timer-display" id="timerDisplay">1:00</div>
                     <div class="pulse-ring-wrap">
@@ -1882,22 +1767,12 @@
             }
             document.getElementById("simStartBtn").addEventListener("click", startTimer);
             document.getElementById("tapBtn").addEventListener("click", handleTap);
-            document.getElementById("bpmSelect").addEventListener("change", (e) => {
-                simState.bpm = parseInt(e.target.value, 10);
-            });
         }
 
         function startTimer() {
-            const select = document.getElementById("bpmSelect");
-            simState.bpm = parseInt(select.value, 10);
             simState.timeLeft = simState.duration;
             simState.tapCount = 0;
-            simState.totalBeats = 0;
-            simState.beatTimes = [];
             simState.tapTimes = [];
-            simState.nextBeat = 1;
-            simState.nextTone = 1;
-            simState.audioBase = null;
             simState.paused = false;
             simState.pauseStart = 0;
             simState.pausedTotal = 0;
@@ -1910,37 +1785,20 @@
 
             document.querySelector(".pulse-config").classList.add("hidden");
             document.getElementById("simStartBtn").classList.add("hidden");
-            document.getElementById("bpmSelect").disabled = true;
             document.getElementById("tapBtn").disabled = false;
-
-            const circle = document.getElementById("pulseCircle");
-            if (circle) {
-                /* Flash duration is capped so it never runs past the next beat
-                   at fast tempos. */
-                const beatDuration = 60 / simState.bpm;
-                circle.style.setProperty("--beat-duration", Math.min(0.45, beatDuration * 0.85) + "s");
-            }
+            document.getElementById("tapCountDisplay").textContent = "0";
 
             simState.pulseStartTime = performance.now();
             /* Build/resume the audio context inside this click gesture so the
-               beat tones are permitted to play. */
+               tap clicks are permitted to play. */
             if (audioEnabled) ensureAudioCtx();
-            startGraphLoop();
-
-            const graph = document.getElementById("graphContainer");
-            if (graph) graph.scrollIntoView({ behavior: "smooth", block: "start" });
+            startTimerLoop();
         }
 
         /* ---- one clock for the whole run ------------------------------------
-           Beats, the pulse flash, the countdown and the end of the timer are all
-           derived from simState.pulseStartTime -- the same grid that handleTap
-           and computeTimingAccuracy grade against. Previously the beats came
-           from a setInterval and the pulse from a free-running CSS animation,
-           so the cue the student reacted to could sit on a different clock from
-           the beat they were graded on. Tones are queued ahead on the Web Audio
-           clock for the same reason. */
-
-        const BEAT_LOOKAHEAD = 0.1;   // seconds of tones queued ahead of the audio clock
+           The countdown and the end of the timer are both derived from
+           simState.pulseStartTime, so pausing the run shifts the same clock
+           that the countdown uses. */
 
         function updatePauseIndicator() {
             const el = document.getElementById("pauseIndicator");
@@ -1986,7 +1844,7 @@
             const now = performance.now();
             const pauseDur = now - simState.pauseStart;
             simState.pausedTotal += pauseDur;
-            /* Shift the beat grid forward so scheduled beats/taps remain consistent. */
+            /* Shift the timer clock forward so the countdown resumes seamlessly. */
             simState.pulseStartTime += pauseDur;
             simState.paused = false;
             simState.pauseStart = 0;
@@ -2000,22 +1858,8 @@
         function tickSim() {
             if (simState.paused) return true;
             const now = performance.now();
-            const interval = 60000 / simState.bpm;
             const endTime = simState.pulseStartTime + simState.duration * 1000;
-            /* A delayed frame (background tab, throttled rAF) can jump well past
-               the end of the run. Never emit beats scheduled after endTime --
-               otherwise the results show more beats than the BPM allows. */
-            const dueLimit = Math.min(now, endTime);
-            const elapsed = dueLimit - simState.pulseStartTime;
-
-            while (simState.pulseStartTime + simState.nextBeat * interval <= dueLimit) {
-                simState.beatTimes.push(simState.pulseStartTime + simState.nextBeat * interval);
-                simState.nextBeat++;
-                simState.totalBeats++;
-                flashPulse();
-            }
-
-            if (now < endTime) scheduleBeatTones(interval);
+            const elapsed = Math.min(now, endTime) - simState.pulseStartTime;
 
             const timeLeft = Math.max(0, Math.ceil((simState.duration * 1000 - elapsed) / 1000));
             if (timeLeft !== simState.timeLeft) {
@@ -2030,55 +1874,13 @@
             return true;
         }
 
-        /* Visual beat: restart the flash so it begins on the beat instead of
-           free-running on the CSS animation clock. */
+        /* Visual beat: restart the animation so the heart pulses on every tap. */
         function flashPulse() {
             const circle = document.getElementById("pulseCircle");
             if (!circle) return;
             circle.classList.remove("beat-pulse");
             void circle.getBoundingClientRect().width;   // force reflow so the animation restarts (offsetWidth is undefined on SVG)
             circle.classList.add("beat-pulse");
-        }
-
-        /* Queue the tones that fall inside the lookahead window. */
-        function scheduleBeatTones(interval) {
-            if (!audioEnabled) return;
-            const ctx = ensureAudioCtx();
-            if (!ctx || ctx.state !== "running") return;
-
-            if (simState.audioBase === null) {
-                /* First live context: pin the beat clock to the audio clock
-                   (the context may only become live part-way through a run). */
-                simState.audioBase = ctx.currentTime - (performance.now() - simState.pulseStartTime) / 1000;
-            }
-            /* Never queue a beat that has already been counted, e.g. after the
-               tab was hidden and several beats fired at once. */
-            if (simState.nextTone < simState.nextBeat) simState.nextTone = simState.nextBeat;
-
-            const period = interval / 1000;
-            for (let n = 0; n < 4; n++) {
-                if (simState.audioBase + simState.nextTone * period >= ctx.currentTime + BEAT_LOOKAHEAD) break;
-                playPulseTone(simState.audioBase + simState.nextTone * period);
-                simState.nextTone++;
-            }
-        }
-
-        function playPulseTone(when) {
-            if (!audioEnabled) return;
-            const v = volumeFor("click");
-            if (v <= 0) return;
-            const ctx = ensureAudioCtx();
-            if (!ctx) return;
-            const t0 = Math.max(when, ctx.currentTime);
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(880, t0);
-            gain.gain.setValueAtTime(0.18 * v, t0);
-            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12);
-            osc.connect(gain).connect(ctx.destination);
-            osc.start(t0);
-            osc.stop(t0 + 0.12);
         }
 
         function updateTimerDisplay() {
@@ -2092,224 +1894,32 @@
         function handleTap() {
             if (simState.phase !== "running" || simState.paused) return;
             simState.tapCount++;
-            const now = performance.now();
-            simState.tapTimes.push(now);
+            simState.tapTimes.push(performance.now());
             const countEl = document.getElementById("tapCountDisplay");
             if (countEl) countEl.textContent = simState.tapCount;
 
-            const beatInterval = 60000 / simState.bpm;
-            const tolerance = beatInterval / 3;
-            let synced = false;
-            if (simState.beatTimes.length > 0) {
-                const elapsed = now - simState.pulseStartTime;
-                const beatIndex = Math.floor(elapsed / beatInterval);
-                const nextBeatTime = simState.pulseStartTime + (beatIndex + 1) * beatInterval;
-                const prevBeatTime = simState.pulseStartTime + beatIndex * beatInterval;
-                const gapPrev = Math.abs(now - prevBeatTime);
-                const gapNext = Math.abs(now - nextBeatTime);
-                synced = gapPrev <= tolerance || gapNext <= tolerance;
-            }
-
-            const circle = document.getElementById("pulseCircle");
-            if (circle) {
-                const cls = synced ? "flash-green" : "flash-red";
-                circle.classList.add(cls);
-                setTimeout(() => circle.classList.remove(cls), 200);
-            }
-
-            if (synced) {
-                playSound("click");
-            } else {
-                playTone(220, 100, "square", 0.08 * volumeFor("click"));
-            }
+            flashPulse();
+            playSound("click");
         }
 
-        /* Graph rendering.
-
-           The plot is a sliding 8-second window, so screen x(t) =
-           (padL + plotW) + (t - wEnd) * pxPerSec. Every child of the scene can
-           therefore be laid out once in fixed local coordinates X(t) =
-           (padL + plotW) + t * pxPerSec, and each frame only slides the whole
-           scene by -wEnd * pxPerSec with a single transform. The trace is split
-           into one <path> per second so the renderer can cull segments outside
-           the window, and segments are built lazily as the run progresses.
-
-           The previous implementation reassigned svg.innerHTML on every
-           animation frame -- an HTML parse plus node teardown -- and
-           re-formatted roughly 2000 point strings per frame. This does one
-           setAttribute per frame instead. */
-        const GRAPH = {
-            padL: 6,
-            plotW: 588,               // W(600) - padL(6) - padR(6)
-            padT: 10,
-            windowSecs: 8,
-            dt: 0.004,
-            pxPerSec: 73.5,           // plotW / windowSecs
-            yBase: 79.12,             // padT + (H - padB - padT) * 0.72
-            beatShift: 0.132,         // s: moves the QRS centre onto the beat instant
-        };
-        GRAPH.x0 = GRAPH.padL + GRAPH.plotW;   // 594: right edge of the window
-
-        let graphScene = null;
-
-        function svgEl(tag, attrs) {
-            const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
-            for (const key in attrs) el.setAttribute(key, attrs[key]);
-            return el;
-        }
-
-        /* Simulated ECG amplitude for a point t seconds into the run. beatInt is
-           the beat period in seconds and the waveform repeats every beat. */
-        function ekgAmp(t, beatInt) {
-            const k = Math.floor(t / beatInt);
-            const loc = t - k * beatInt;
-            if (loc <= 0 || loc > 0.3) return 0;
-            let a = 0;
-            if (loc >= 0.045 && loc < 0.085) a += Math.sin((loc - 0.045) / 0.04 * Math.PI) * 9;
-            if (loc >= 0.1 && loc < 0.115) a += Math.sin((loc - 0.1) / 0.015 * Math.PI) * -10;
-            if (loc >= 0.115 && loc < 0.132) a += Math.sin((loc - 0.115) / 0.017 * Math.PI) * 58;
-            if (loc >= 0.132 && loc < 0.15) a += Math.sin((loc - 0.132) / 0.018 * Math.PI) * 58;
-            if (loc >= 0.15 && loc < 0.168) a += Math.sin((loc - 0.15) / 0.018 * Math.PI) * -24;
-            if (loc >= 0.2 && loc < 0.285) a += Math.sin((loc - 0.2) / 0.085 * Math.PI) * 16;
-            return a;
-        }
-
-        /* (Re)build the static parts of the graph inside the current <svg>. The
-           layer is clipped to the plot rectangle so nothing bleeds into the
-           left/right padding of the viewBox, matching the original drawing. */
-        function buildGraphScene() {
-            const svg = document.getElementById("pulseGraph");
-            graphScene = null;
-            if (!svg) return null;
-            while (svg.firstChild) svg.removeChild(svg.firstChild);
-
-            const maxSecs = Math.max(simState.duration, 1);
-            const defs = svgEl("defs", {});
-            const clip = svgEl("clipPath", { id: "graphPlotClip" });
-            clip.appendChild(svgEl("rect", { x: GRAPH.padL, y: 0, width: GRAPH.plotW, height: 120 }));
-            defs.appendChild(clip);
-            svg.appendChild(defs);
-
-            const clipped = svgEl("g", { "clip-path": "url(#graphPlotClip)" });
-            const layer = svgEl("g", { class: "graph-scene" });
-            const grid = svgEl("g", { class: "grid-layer" });
-            const taps = svgEl("g", { class: "tap-layer" });
-            layer.appendChild(grid);
-            layer.appendChild(taps);
-            clipped.appendChild(layer);
-            svg.appendChild(clipped);
-
-            for (let s = 0; s <= maxSecs; s++) {
-                const gx = (GRAPH.x0 + s * GRAPH.pxPerSec).toFixed(1);
-                grid.appendChild(svgEl("line", {
-                    class: "grid-line",
-                    x1: gx, y1: GRAPH.padT,
-                    x2: gx, y2: GRAPH.yBase
-                }));
-            }
-
-            /* The "now" marker always sits at the right edge of the window
-               (x(wEnd) === padL + plotW) and the axis never moves, so both live
-               outside the translated layer. */
-            svg.appendChild(svgEl("line", {
-                class: "now-line",
-                x1: GRAPH.x0, y1: GRAPH.padT, x2: GRAPH.x0, y2: GRAPH.yBase
-            }));
-            svg.appendChild(svgEl("line", {
-                class: "axis-line",
-                x1: GRAPH.padL, y1: GRAPH.yBase, x2: GRAPH.x0, y2: GRAPH.yBase
-            }));
-
-            graphScene = {
-                svg: svg,
-                layer: layer,
-                taps: taps,
-                beatInt: 60 / simState.bpm,
-                pulseStart: simState.pulseStartTime,
-                maxSecs: maxSecs,
-                segmentCount: 0,
-                drawnTaps: 0
-            };
-            return graphScene;
-        }
-
-        /* Append one second of waveform to the scene as a single <path>. */
-        function appendGraphSegment(s) {
-            const pts = [];
-            const steps = Math.round(1 / GRAPH.dt);
-            for (let k = 0; k <= steps; k++) {
-                const t = s + k * GRAPH.dt;
-                const px = GRAPH.x0 + t * GRAPH.pxPerSec;
-                const py = GRAPH.yBase - ekgAmp(t + GRAPH.beatShift, graphScene.beatInt);
-                pts.push(px.toFixed(1) + "," + py.toFixed(1));
-            }
-            graphScene.layer.appendChild(svgEl("path", {
-                class: "ekg-line",
-                fill: "none",
-                d: "M" + pts.join(" L")
-            }));
-            graphScene.segmentCount = s + 1;
-        }
-
-        function startGraphLoop() {
-            stopGraphLoop();
-            buildGraphScene();
+        function startTimerLoop() {
+            stopTimerLoop();
             const loop = () => {
                 if (!tickSim()) return;   // run ended; endTimer() already stopped the loop
-                if (!simState.paused) {
-                    renderGraph();
-                }
-                simState.graphFrame = requestAnimationFrame(loop);
+                simState.timerFrame = requestAnimationFrame(loop);
             };
             loop();
         }
 
-        function stopGraphLoop() {
-            if (simState.graphFrame) {
-                cancelAnimationFrame(simState.graphFrame);
-                simState.graphFrame = null;
-            }
-        }
-
-        function renderGraph() {
-            const svg = document.getElementById("pulseGraph");
-            if (!svg) return;
-            if (!graphScene || graphScene.svg !== svg ||
-                graphScene.beatInt !== 60 / simState.bpm ||
-                graphScene.pulseStart !== simState.pulseStartTime) {
-                if (!buildGraphScene()) return;
-            }
-            const scene = graphScene;
-
-            const nowSecs = simState.phase === "running"
-                ? (performance.now() - simState.pulseStartTime) / 1000
-                : 0;
-            const wEnd = Math.max(nowSecs, 0);
-
-            /* Extend the trace lazily: one second of waveform at a time. */
-            const need = Math.max(0, Math.min(Math.floor(wEnd), scene.maxSecs));
-            for (let s = scene.segmentCount; s <= need; s++) appendGraphSegment(s);
-
-            /* Slide the scene so the window [wEnd - 8, wEnd] is in view. */
-            scene.layer.setAttribute("transform", "translate(" + (-wEnd * GRAPH.pxPerSec).toFixed(2) + ",0)");
-
-            /* Tap marks are appended once as they are recorded. */
-            while (scene.drawnTaps < simState.tapTimes.length) {
-                const ts = (simState.tapTimes[scene.drawnTaps] - simState.pulseStartTime) / 1000;
-                scene.drawnTaps++;
-                if (ts < 0) continue;
-                scene.taps.appendChild(svgEl("rect", {
-                    class: "tap-mark",
-                    x: (GRAPH.x0 + ts * GRAPH.pxPerSec - 1).toFixed(1),
-                    y: (GRAPH.yBase - 72).toFixed(1),
-                    width: "2",
-                    height: "72"
-                }));
+        function stopTimerLoop() {
+            if (simState.timerFrame) {
+                cancelAnimationFrame(simState.timerFrame);
+                simState.timerFrame = null;
             }
         }
 
         function endTimer() {
-            stopGraphLoop();
+            stopTimerLoop();
             if (simState.paused) {
                 try {
                     const ctx = ensureAudioCtx();
@@ -2327,34 +1937,10 @@
             if (circle) circle.classList.remove("beat-pulse");
             const tapBtn = document.getElementById("tapBtn");
             if (tapBtn) tapBtn.disabled = true;
-            const sel = document.getElementById("bpmSelect");
-            if (sel) sel.disabled = false;
 
+            playSound("complete");
             renderResults();
             window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-        }
-
-        /* Timing accuracy: a beat is credited at most once, when a tap lands
-           within the same tolerance handleTap uses to flash green
-           (beatInterval/3 of the nearest scheduled beat). The score is the
-           share of credited beats against the larger of the number of beats
-           and the number of taps, so neither missed beats nor extra taps can
-           inflate it. Returns null when there is no timing data to judge. */
-        function computeTimingAccuracy() {
-            if (!simState.tapTimes.length || !simState.totalBeats) return null;
-            const beatInterval = 60000 / simState.bpm;
-            const tolerance = beatInterval / 3;
-            const credited = new Set();
-            for (const t of simState.tapTimes) {
-                const beatIndex = Math.round((t - simState.pulseStartTime) / beatInterval);
-                const beatTime = simState.pulseStartTime + beatIndex * beatInterval;
-                if (Math.abs(t - beatTime) <= tolerance) {
-                    credited.add(beatIndex);
-                }
-            }
-            const maxCount = Math.max(simState.totalBeats, simState.tapTimes.length);
-            const pct = Math.round((credited.size / maxCount) * 100);
-            return Math.max(0, Math.min(100, pct));
         }
 
         function shuffleChoices() {
@@ -2373,20 +1959,19 @@
         }
 
         function renderResults() {
-            const diff = simState.tapCount - simState.totalBeats;
-            const absDiff = Math.abs(diff);
-            const timingAccuracy = computeTimingAccuracy();
-            let feedbackClass, feedbackMsg;
+            const rate = simState.tapCount;
+            let feedbackClass = "";
+            let feedbackMsg;
 
-            if (absDiff <= 2) {
+            if (rate === 0) {
+                feedbackMsg = "You did not record any taps. Find your pulse again and tap the button each time you feel a beat.";
+            } else if (rate < 60) {
+                feedbackMsg = "Your recorded pulse rate is " + rate + " bpm. This is below the typical resting range (60-100 bpm). Check that you felt and tapped every beat, then count again to confirm.";
+            } else if (rate <= 100) {
                 feedbackClass = "correct";
-                feedbackMsg = "Your measurement is highly accurate! You have successfully recorded the pulse rate.";
-            } else if (diff < -2) {
-                feedbackClass = "incorrect";
-                feedbackMsg = "Not quite. Your count was lower than the actual pulse rate. Try again, and make sure you tap exactly on every single visual or audio beat.";
+                feedbackMsg = "Your recorded pulse rate is " + rate + " bpm. This is within the typical resting range (60-100 bpm).";
             } else {
-                feedbackClass = "incorrect";
-                feedbackMsg = "Not quite. Your count was higher than the actual pulse rate. Try again, and be careful to tap only when the beat occurs, without adding extra taps.";
+                feedbackMsg = "Your recorded pulse rate is " + rate + " bpm. This is above the typical resting range (60-100 bpm). Rest quietly for a few minutes and count again.";
             }
 
             simState.phase = "results";
@@ -2395,20 +1980,16 @@
                     <h2>Timer Finished!</h2>
                     <div class="results-stats">
                         <div class="results-stat">
-                            <h4>Your Taps</h4>
-                            <p>${simState.tapCount}</p>
+                            <h4>Beats Counted</h4>
+                            <p>${rate}</p>
                         </div>
                         <div class="results-stat">
-                            <h4>Actual Beats (${simState.bpm} bpm)</h4>
-                            <p>${simState.totalBeats}</p>
+                            <h4>Pulse Rate</h4>
+                            <p>${rate} bpm</p>
                         </div>
                         <div class="results-stat">
-                            <h4>Difference</h4>
-                            <p>${diff > 0 ? "+" : ""}${diff}</p>
-                        </div>
-                        <div class="results-stat">
-                            <h4>Timing Accuracy</h4>
-                            <p>${timingAccuracy === null ? "—" : timingAccuracy + "%"}</p>
+                            <h4>Count Duration</h4>
+                            <p>60 s</p>
                         </div>
                     </div>
                     <div class="results-feedback ${feedbackClass}">${feedbackMsg}</div>
@@ -2417,7 +1998,7 @@
                         <h3>Embedded Assessment</h3>
 
                         <div class="assessment-q" data-correct="0">
-                            <h4>Question 1: If the simulation generates exactly 72 beats in 60 seconds, what is the recorded pulse rate?</h4>
+                            <h4>Question 1: If you count exactly 72 beats in 60 seconds, what is the recorded pulse rate?</h4>
                             <div class="choice-list">
                                 <div class="choice-item" data-idx="0"><input type="radio" name="q1" id="q1a"><label for="q1a">72 beats per minute (bpm)</label></div>
                                 <div class="choice-item" data-idx="1"><input type="radio" name="q1" id="q1b"><label for="q1b">72 beats per hour</label></div>
@@ -2645,7 +2226,7 @@
         }
 
         function devReset() {
-            stopGraphLoop();
+            stopTimerLoop();
             if (simState.paused) {
                 try {
                     const ctx = ensureAudioCtx();
@@ -2659,12 +2240,7 @@
             updateBackToTopEsc();
             simState.phase = "config";
             simState.tapCount = 0;
-            simState.totalBeats = 0;
-            simState.beatTimes = [];
             simState.tapTimes = [];
-            simState.nextBeat = 1;
-            simState.nextTone = 1;
-            simState.audioBase = null;
             simContent.innerHTML = "";
         }
     </script>
