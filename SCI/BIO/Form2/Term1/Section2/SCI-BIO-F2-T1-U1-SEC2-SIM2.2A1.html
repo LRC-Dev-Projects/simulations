@@ -1833,15 +1833,26 @@
                 closeInstructionsModal();
                 closeResetConfirmModal();
             }
-            if (event.key === " " && !event.repeat && simState.phase === "running") {
-                const target = event.target;
+            if (event.key === " ") {
+                /* The Spacebar is the tap key on the sim screen. Keep swallowing
+                   it even after the timer stops, otherwise a late tap after the
+                   results appear triggers the browser's default page scroll. */
+                if (state.currentScreen !== "sim") return;
+
+                const target = event.target instanceof Element ? event.target : document.body;
                 const onEditable = target.closest("input, select, textarea");
                 if (onEditable && onEditable.id !== "tapBtn") return;
 
-                event.preventDefault();
+                /* Let a focused button other than TAP receive Space normally
+                   (e.g. Start, Check Answers) so keyboard activation still works. */
                 const btn = target.closest("button");
-                if (btn) btn.blur();
-                handleTap();
+                if (btn && btn.id !== "tapBtn") return;
+
+                event.preventDefault();
+                if (!event.repeat && simState.phase === "running") {
+                    if (btn) btn.blur();
+                    handleTap();
+                }
             }
         }
 
