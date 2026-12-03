@@ -798,6 +798,50 @@
             font-weight: 800;
         }
 
+        /* Exercise step */
+        .exercise-card {
+            max-width: 620px;
+            margin: 20px auto 0;
+            padding: 22px;
+            border-radius: var(--radius-lg);
+            border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+            background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+            text-align: center;
+        }
+
+        .exercise-card h3 {
+            margin: 0 0 10px;
+            font-size: 1.3rem;
+        }
+
+        .exercise-card p {
+            margin: 0 0 14px;
+            color: var(--text-soft);
+            line-height: 1.6;
+        }
+
+        .exercise-timer {
+            margin: 4px 0 14px;
+            font-size: clamp(2.4rem, 5vw, 3.4rem);
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--accent);
+            letter-spacing: 0.02em;
+        }
+
+        .exercise-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .exercise-hint {
+            margin: 14px 0 0 !important;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
         /* Assessment questions */
         .assessment-section {
             margin-top: 32px;
@@ -1041,17 +1085,19 @@
             templateVersion: "2.2.1",
             simId: "SCI-BIO-F2-T1-U1-SEC2-SIM2.2A1",
             title: "Stopwatch and Pulse Counter",
-            subtitle: "Count your own pulse in one minute",
+            subtitle: "Count your pulse before and after exercise",
             badgeText: "BIO",
             homeEyebrow: "Integrated Science - Biology",
             homeDescription:
-                "Find your pulse and count it for 60 seconds. Tap the button or press Spacebar each time you feel a beat, then read your pulse rate in beats per minute.",
+                "Find your resting pulse and count it for 60 seconds. Then exercise for a minute and count again to see how your heart rate changes.",
             instructions: [
                 "Sit still and find your pulse using the diagram below (two fingers on the side of your neck, just below the jaw).",
                 "When you are ready, click Start 60 s Timer.",
                 "Tap the TAP button (or press the Spacebar) every time you feel a beat.",
                 "Keep counting silently until the timer reaches 0:00.",
-                "Your total number of taps is your pulse rate in beats per minute (bpm).",
+                "Your total number of taps is your resting pulse rate in beats per minute (bpm).",
+                "Next, go for a brisk walk or do jumping jacks for 1 minute. The simulation will time this for you.",
+                "When the exercise timer finishes, count your pulse again to see how exercise changed your heart rate.",
                 "Use the Reset button at any time to restart and count again."
             ]
         };
@@ -1830,7 +1876,7 @@
            ============================================================ */
 
         let simState = {
-            phase: "config",    // config | running | results
+            phase: "config",    // config | running | exercise | results
             duration: 60,
             timeLeft: 60,
             tapCount: 0,
@@ -1840,16 +1886,27 @@
             paused: false,
             pauseStart: 0,
             pausedTotal: 0,
+            measurement: "resting",   // resting | afterExercise
+            restingRate: null,
+            exerciseDuration: 60,
+            exerciseTimeLeft: 60,
+            exerciseFrame: null,
+            exerciseStartTime: 0,
         };
 
         const simContent = document.getElementById("simContent");
 
         function renderConfigScreen() {
             simState.phase = "config";
+            const afterExercise = simState.measurement === "afterExercise";
+            const configNote = afterExercise
+                ? "You have exercised. Find your pulse again and count for another 60 seconds to see how it changed. Your resting pulse was " + simState.restingRate + " bpm."
+                : "Find your pulse using the diagram in Help. When you are ready, start the timer and tap every time you feel a beat.";
+            const startLabel = afterExercise ? "Start 60 s Timer (After Exercise)" : "Start 60 s Timer";
             simContent.innerHTML = `
                 <button type="button" id="backToSim" class="back-to-sim" aria-label="Back to sim">Back to Sim &#8595;</button>
                 <div class="pulse-config">
-                    <p class="pulse-config-note">Find your pulse using the diagram in Help. When you are ready, start the timer and tap every time you feel a beat.</p>
+                    <p class="pulse-config-note">${configNote}</p>
                 </div>
                 <div class="pulse-stage pre-start">
                     <div class="pause-indicator" id="pauseIndicator">Paused</div>
@@ -1866,7 +1923,7 @@
                         <span class="tap-hint">or press Space</span>
                     </button>
                     <div class="sim-start-row">
-                        <button class="primary-btn" id="simStartBtn">Start 60 s Timer</button>
+                        <button class="primary-btn" id="simStartBtn">${startLabel}</button>
                     </div>
                 </div>
             `;
@@ -2045,8 +2102,6 @@
             simState.pauseStart = 0;
             simState.pausedTotal = 0;
             updatePauseIndicator();
-            simState.phase = "results";
-            updateBackToTopEsc();
 
             const circle = document.getElementById("pulseCircle");
             if (circle) circle.classList.remove("beat-pulse");
@@ -2054,8 +2109,118 @@
             if (tapBtn) tapBtn.disabled = true;
 
             playSound("complete");
-            renderResults();
+
+            if (simState.measurement === "resting") {
+                simState.restingRate = simState.tapCount;
+                simState.phase = "exercise";
+                updateBackToTopEsc();
+                renderExerciseScreen();
+            } else {
+                simState.phase = "results";
+                updateBackToTopEsc();
+                renderResults();
+            }
             window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+        }
+
+        /* ---- exercise step ---------------------------------------------------
+           After the resting count, the learner must move for one minute before
+           the "Count Pulse Again" button unlocks. This makes the second reading
+           a genuine after-exercise measurement. */
+
+        function renderExerciseScreen() {
+            simState.phase = "exercise";
+            const resting = simState.restingRate;
+            let restingClass = "";
+            let restingMsg;
+
+            if (resting === 0) {
+                restingMsg = "You did not record any taps, so there is no resting pulse to compare. You can still do the exercise and count again.";
+            } else if (resting < 60) {
+                restingMsg = "Your resting pulse is " + resting + " bpm, below the typical resting range (60-100 bpm). Check that you felt and tapped every beat.";
+            } else if (resting <= 100) {
+                restingClass = "correct";
+                restingMsg = "Your resting pulse is " + resting + " bpm, within the typical resting range (60-100 bpm).";
+            } else {
+                restingMsg = "Your resting pulse is " + resting + " bpm, above the typical resting range (60-100 bpm). Rest quietly for a few minutes before counting again.";
+            }
+
+            simContent.innerHTML = `
+                <div class="results-section">
+                    <h2>Resting Pulse: ${resting} bpm</h2>
+                    <div class="results-feedback ${restingClass}">${restingMsg} Now it is time to see how exercise changes it.</div>
+                    <div class="exercise-card">
+                        <h3>Now get moving!</h3>
+                        <p>Go for a brisk walk or do jumping jacks for 1 minute. Exercise makes your heart beat faster so it can deliver more oxygen to your working muscles.</p>
+                        <div class="exercise-timer" id="exerciseTimerDisplay">1:00</div>
+                        <div class="exercise-actions">
+                            <button class="primary-btn" id="startExerciseBtn">Start 1-Minute Exercise</button>
+                            <button class="secondary-btn" id="countAgainBtn" disabled>Count Pulse Again</button>
+                        </div>
+                        <p class="exercise-hint" id="exerciseHint">Count your pulse again once the exercise timer finishes.</p>
+                    </div>
+                </div>
+            `;
+            document.getElementById("startExerciseBtn").addEventListener("click", startExerciseTimer);
+            document.getElementById("countAgainBtn").addEventListener("click", () => {
+                stopExerciseLoop();
+                simState.measurement = "afterExercise";
+                renderConfigScreen();
+            });
+        }
+
+        function startExerciseTimer() {
+            if (simState.exerciseFrame) return;
+            simState.exerciseTimeLeft = simState.exerciseDuration;
+            simState.exerciseStartTime = performance.now();
+            const startBtn = document.getElementById("startExerciseBtn");
+            if (startBtn) {
+                startBtn.disabled = true;
+                startBtn.textContent = "Exercise in progress...";
+            }
+            const hint = document.getElementById("exerciseHint");
+            if (hint) hint.textContent = "Keep moving until the timer reaches 0:00.";
+            updateExerciseDisplay();
+            const loop = () => {
+                const elapsed = (performance.now() - simState.exerciseStartTime) / 1000;
+                const left = Math.max(0, Math.ceil(simState.exerciseDuration - elapsed));
+                if (left !== simState.exerciseTimeLeft) {
+                    simState.exerciseTimeLeft = left;
+                    updateExerciseDisplay();
+                }
+                if (left <= 0) {
+                    simState.exerciseFrame = null;
+                    completeExercise();
+                    return;
+                }
+                simState.exerciseFrame = requestAnimationFrame(loop);
+            };
+            loop();
+        }
+
+        function updateExerciseDisplay() {
+            const el = document.getElementById("exerciseTimerDisplay");
+            if (!el) return;
+            const mins = Math.floor(simState.exerciseTimeLeft / 60);
+            const secs = simState.exerciseTimeLeft % 60;
+            el.textContent = mins + ":" + String(secs).padStart(2, "0");
+        }
+
+        function stopExerciseLoop() {
+            if (simState.exerciseFrame) {
+                cancelAnimationFrame(simState.exerciseFrame);
+                simState.exerciseFrame = null;
+            }
+        }
+
+        function completeExercise() {
+            const startBtn = document.getElementById("startExerciseBtn");
+            if (startBtn) startBtn.classList.add("hidden");
+            const countBtn = document.getElementById("countAgainBtn");
+            if (countBtn) countBtn.disabled = false;
+            const hint = document.getElementById("exerciseHint");
+            if (hint) hint.textContent = "Exercise complete! Count your pulse again to see how it changed.";
+            playSound("complete");
         }
 
         function shuffleChoices() {
@@ -2075,36 +2240,40 @@
 
         function renderResults() {
             const rate = simState.tapCount;
+            const resting = simState.restingRate ?? 0;
+            const change = rate - resting;
             let feedbackClass = "";
             let feedbackMsg;
 
             if (rate === 0) {
-                feedbackMsg = "You did not record any taps. Find your pulse again and tap the button each time you feel a beat.";
-            } else if (rate < 60) {
-                feedbackMsg = "Your recorded pulse rate is " + rate + " bpm. This is below the typical resting range (60-100 bpm). Check that you felt and tapped every beat, then count again to confirm.";
-            } else if (rate <= 100) {
+                feedbackMsg = "You did not record any taps after exercising. Find your pulse again and tap the button each time you feel a beat.";
+            } else if (resting === 0) {
+                feedbackMsg = "You recorded " + rate + " bpm after exercise, but no resting pulse, so the change cannot be calculated. Run the activity again to compare your resting and after-exercise rates.";
+            } else if (change > 0) {
                 feedbackClass = "correct";
-                feedbackMsg = "Your recorded pulse rate is " + rate + " bpm. This is within the typical resting range (60-100 bpm).";
+                feedbackMsg = "Your pulse rose from " + resting + " bpm at rest to " + rate + " bpm after exercise (+" + change + " bpm). This is expected: your heart beats faster during exercise to deliver more oxygen to your working muscles.";
+            } else if (change === 0) {
+                feedbackMsg = "Your pulse stayed at " + rate + " bpm before and after exercise. Try exercising more vigorously, then count again straight away to see a change.";
             } else {
-                feedbackMsg = "Your recorded pulse rate is " + rate + " bpm. This is above the typical resting range (60-100 bpm). Rest quietly for a few minutes and count again.";
+                feedbackMsg = "Your after-exercise pulse was " + Math.abs(change) + " bpm lower than your resting pulse. This can happen if too much time passed before you counted again. Exercise, then count straight away to see the increase.";
             }
 
             simState.phase = "results";
             simContent.innerHTML = `
                 <div class="results-section">
-                    <h2>Timer Finished!</h2>
+                    <h2>After-Exercise Pulse Recorded</h2>
                     <div class="results-stats">
                         <div class="results-stat">
-                            <h4>Beats Counted</h4>
-                            <p>${rate}</p>
+                            <h4>Resting Pulse</h4>
+                            <p>${resting} bpm</p>
                         </div>
                         <div class="results-stat">
-                            <h4>Pulse Rate</h4>
+                            <h4>After Exercise</h4>
                             <p>${rate} bpm</p>
                         </div>
                         <div class="results-stat">
-                            <h4>Count Duration</h4>
-                            <p>60 s</p>
+                            <h4>Change</h4>
+                            <p>${resting === 0 ? "—" : (change > 0 ? "+" : "") + change + " bpm"}</p>
                         </div>
                     </div>
                     <div class="results-feedback ${feedbackClass}">${feedbackMsg}</div>
@@ -2342,6 +2511,7 @@
 
         function devReset() {
             stopTimerLoop();
+            stopExerciseLoop();
             if (simState.paused) {
                 try {
                     const ctx = ensureAudioCtx();
@@ -2356,6 +2526,9 @@
             simState.phase = "config";
             simState.tapCount = 0;
             simState.tapTimes = [];
+            simState.measurement = "resting";
+            simState.restingRate = null;
+            simState.exerciseTimeLeft = simState.exerciseDuration;
             simContent.innerHTML = "";
         }
     </script>
