@@ -1401,19 +1401,7 @@
                 __topbarScrollTicking = true;
                 requestAnimationFrame(() => {
                     __topbarScrollTicking = false;
-                    if (simState.phase === "running" && hasActiveModal()) {
-                        window.scrollTo({ top: 0, behavior: "auto" });
-                        updateScrollButtons();
-                        return;
-                    }
                     updateScrollButtons();
-                    const rect = topbar.getBoundingClientRect();
-                    const centerY = rect.top + rect.height / 2;
-                    if (simState.phase === "running" && !simState.paused && centerY > 0) {
-                        pauseSim();
-                    } else if (simState.phase === "running" && simState.paused && centerY <= 0) {
-                        resumeSim();
-                    }
                 });
             }, { passive: true });
         }
@@ -1734,7 +1722,11 @@
             const rect = topbar.getBoundingClientRect();
             const centerY = rect.top + rect.height / 2;
             if (backToTop) {
-                if (centerY <= 0) {
+                /* Keep the floating button out of the way during the pulse
+                   activity. It is only useful on the results screen, where the
+                   embedded assessment makes the page long. */
+                const pulseActivity = state.currentScreen === "sim" && simState.phase !== "results";
+                if (!pulseActivity && centerY <= 0) {
                     backToTop.classList.add("visible");
                 } else {
                     backToTop.classList.remove("visible");
@@ -1762,6 +1754,7 @@
 
         function closeInstructionsModal() {
             dom.instructionsModal.classList.remove("show");
+            if (simState.phase === "running" && simState.paused) resumeSim();
         }
 
         function openResetConfirmModal() {
@@ -1775,6 +1768,7 @@
 
         function closeResetConfirmModal() {
             dom.resetConfirmModal.classList.remove("show");
+            if (simState.phase === "running" && simState.paused) resumeSim();
         }
 
         function showScreen(screenName) {
@@ -1950,6 +1944,7 @@
             }
             document.getElementById("simStartBtn").addEventListener("click", startTimer);
             document.getElementById("tapBtn").addEventListener("click", handleTap);
+            updateScrollButtons();
         }
 
         function startTimer() {
@@ -1976,6 +1971,7 @@
                tap clicks are permitted to play. */
             if (audioEnabled) ensureAudioCtx();
             startTimerLoop();
+            updateScrollButtons();
         }
 
         /* ---- one clock for the whole run ------------------------------------
@@ -2131,6 +2127,7 @@
                 updateBackToTopEsc();
                 renderResults();
             }
+            updateScrollButtons();
             window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
         }
 
