@@ -641,10 +641,11 @@
             color: #e11d48;
             overflow: visible;
             transition: none;
-            filter: drop-shadow(0 0 18px rgba(225, 29, 72, 0.45));
+            filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.22))
+                    drop-shadow(0 0 18px rgba(225, 29, 72, 0.45));
         }
 
-        .pulse-circle path {
+        .pulse-circle .heart-base {
             fill: currentColor;
         }
 
@@ -1919,7 +1920,26 @@
                     <div class="pulse-ring-wrap">
                         <div class="pulse-outer-ring"></div>
                         <svg class="pulse-circle" id="pulseCircle" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                            <defs>
+                                <clipPath id="pulseHeartClip">
+                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                </clipPath>
+                                <linearGradient id="pulseHeartShade" x1="0.2" y1="0.1" x2="0.8" y2="1">
+                                    <stop offset="50%" stop-color="#000000" stop-opacity="0"/>
+                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.32"/>
+                                </linearGradient>
+                                <radialGradient id="pulseHeartGlow" cx="0.4" cy="0.35" r="0.6">
+                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+                                    <stop offset="55%" stop-color="#ffffff" stop-opacity="0.16"/>
+                                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                                </radialGradient>
+                            </defs>
+                            <path class="heart-base" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                            <g clip-path="url(#pulseHeartClip)">
+                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="url(#pulseHeartShade)"/>
+                                <ellipse cx="7.4" cy="7.2" rx="4.4" ry="3.4" fill="url(#pulseHeartGlow)" transform="rotate(-18 7.4 7.2)"/>
+                                <ellipse cx="6.6" cy="5.8" rx="1.4" ry="0.9" fill="#ffffff" fill-opacity="0.9" transform="rotate(-25 6.6 5.8)"/>
+                            </g>
                         </svg>
                     </div>
                     <div class="tap-count-display">Your taps: <span id="tapCountDisplay">0</span></div>
