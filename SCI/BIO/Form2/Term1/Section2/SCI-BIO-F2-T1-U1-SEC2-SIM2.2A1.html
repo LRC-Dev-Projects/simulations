@@ -698,6 +698,12 @@
             display: block;
         }
 
+        .tap-warning.danger {
+            border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+            background: color-mix(in srgb, var(--danger) 14%, var(--surface));
+            font-weight: 600;
+        }
+
         .tap-btn {
             width: 260px;
             height: 72px;
@@ -1925,6 +1931,10 @@
             exerciseStartTime: 0,
         };
 
+        /* If the learner stops tapping for this long while the timer is
+           running, warn them that the count is being missed. */
+        const TAP_STALL_MS = 5000;
+
         const simContent = document.getElementById("simContent");
 
         function renderConfigScreen() {
@@ -1971,6 +1981,9 @@
                     <div class="tap-warning" id="tapWarning" role="status" aria-live="polite">
                         Your taps look sporadic. Focus on your pulse and tap once for every beat you feel.
                     </div>
+                    <div class="tap-warning danger" id="tapStallWarning" role="alert" aria-live="assertive">
+                        Tapping stopped. Keep tapping once for every beat you feel.
+                    </div>
                     <button class="tap-btn" id="tapBtn" disabled>
                         TAP
                         <span class="tap-hint">or press Space</span>
@@ -2015,6 +2028,7 @@
             document.getElementById("tapCountDisplay").textContent = "0";
             const tapWarning = document.getElementById("tapWarning");
             if (tapWarning) tapWarning.classList.remove("visible");
+            updateTapStallWarning(false);
 
             simState.pulseStartTime = performance.now();
             /* Build/resume the audio context inside this click gesture so the
@@ -2062,6 +2076,7 @@
             simState.paused = true;
             simState.pauseStart = performance.now();
             updatePauseIndicator();
+            updateTapStallWarning(false);
             try {
                 const ctx = ensureAudioCtx();
                 if (ctx && ctx.state === "running") ctx.suspend();
@@ -2105,6 +2120,13 @@
                 endTimer();
                 return false;
             }
+
+            /* Warn if the learner has stopped tapping, but only once counting
+               has begun and only while the run is actually unpaused. */
+            if (simState.tapTimes.length > 0) {
+                const lastTap = simState.tapTimes[simState.tapTimes.length - 1];
+                updateTapStallWarning(now - lastTap >= TAP_STALL_MS);
+            }
             return true;
         }
 
@@ -2134,6 +2156,7 @@
 
             flashPulse();
             playSound("click");
+            updateTapStallWarning(false);
 
             /* Wait for enough taps before judging rhythm, so the first few
                taps (while settling in) do not trigger a false warning.
@@ -2193,6 +2216,20 @@
                current state so the banner does not flicker on the boundary. */
         }
 
+        function updateTapStallWarning(active) {
+            const el = document.getElementById("tapStallWarning");
+            if (!el) return;
+            const isVisible = el.classList.contains("visible");
+            if (active && !isVisible) {
+                /* The danger banner takes over from the sporadic hint. */
+                const tapWarning = document.getElementById("tapWarning");
+                if (tapWarning) tapWarning.classList.remove("visible");
+                el.classList.add("visible");
+            } else if (!active && isVisible) {
+                el.classList.remove("visible");
+            }
+        }
+
         function startTimerLoop() {
             stopTimerLoop();
             const loop = () => {
@@ -2226,6 +2263,7 @@
             if (circle) circle.classList.remove("beat-pulse");
             const tapBtn = document.getElementById("tapBtn");
             if (tapBtn) tapBtn.disabled = true;
+            updateTapStallWarning(false);
 
             playSound("complete");
 
