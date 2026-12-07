@@ -680,6 +680,24 @@
             color: var(--accent);
         }
 
+        .tap-warning {
+            display: none;
+            max-width: 440px;
+            margin: 10px auto 0;
+            padding: 10px 16px;
+            border-radius: 14px;
+            border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent);
+            background: color-mix(in srgb, var(--warning) 14%, var(--surface));
+            color: var(--text);
+            font-size: 0.95rem;
+            line-height: 1.45;
+            text-align: center;
+        }
+
+        .tap-warning.visible {
+            display: block;
+        }
+
         .tap-btn {
             width: 260px;
             height: 72px;
@@ -769,6 +787,11 @@
         .results-feedback.incorrect {
             background: color-mix(in srgb, var(--danger) 12%, var(--surface));
             border-color: color-mix(in srgb, var(--danger) 36%, transparent);
+        }
+
+        .results-feedback.warning {
+            background: color-mix(in srgb, var(--warning) 14%, var(--surface));
+            border-color: color-mix(in srgb, var(--warning) 45%, transparent);
         }
 
         .results-stats {
@@ -1894,6 +1917,8 @@
             pausedTotal: 0,
             measurement: "resting",   // resting | afterExercise
             restingRate: null,
+            restingSteadiness: null,
+            afterSteadiness: null,
             exerciseDuration: 60,
             exerciseTimeLeft: 60,
             exerciseFrame: null,
@@ -1943,6 +1968,9 @@
                         </svg>
                     </div>
                     <div class="tap-count-display">Your taps: <span id="tapCountDisplay">0</span></div>
+                    <div class="tap-warning" id="tapWarning" role="status" aria-live="polite">
+                        Your taps look sporadic. Focus on your pulse and tap once for every beat you feel.
+                    </div>
                     <button class="tap-btn" id="tapBtn" disabled>
                         TAP
                         <span class="tap-hint">or press Space</span>
@@ -1985,6 +2013,8 @@
             document.getElementById("simStartBtn").classList.add("hidden");
             document.getElementById("tapBtn").disabled = false;
             document.getElementById("tapCountDisplay").textContent = "0";
+            const tapWarning = document.getElementById("tapWarning");
+            if (tapWarning) tapWarning.classList.remove("visible");
 
             simState.pulseStartTime = performance.now();
             /* Build/resume the audio context inside this click gesture so the
@@ -2045,6 +2075,11 @@
             simState.pausedTotal += pauseDur;
             /* Shift the timer clock forward so the countdown resumes seamlessly. */
             simState.pulseStartTime += pauseDur;
+            /* Shift recorded taps too, so the paused time is not counted as a
+               huge gap that would look like sporadic tapping. */
+            for (let i = 0; i < simState.tapTimes.length; i++) {
+                simState.tapTimes[i] += pauseDur;
+            }
             simState.paused = false;
             simState.pauseStart = 0;
             updatePauseIndicator();
@@ -2099,6 +2134,63 @@
 
             flashPulse();
             playSound("click");
+
+            /* Wait for enough taps before judging rhythm, so the first few
+               taps (while settling in) do not trigger a false warning.
+               Judge only the most recent taps so the banner can clear as soon
+               as the learner settles into a steadier rhythm. */
+            if (simState.tapCount >= 12) {
+                updateTapWarning(analyzeTapSteadiness(simState.tapTimes.slice(-12)));
+            }
+        }
+
+        /* Compare the gaps between taps. Steady pulse-tapping has gaps of
+           roughly the same length (low variation), while sporadic tapping has
+           wildly different gaps (high variation). */
+        function analyzeTapSteadiness(times) {
+            if (!times || times.length < 12) {
+                return { level: "unknown", cv: 0, count: times ? times.length : 0 };
+            }
+            const intervals = [];
+            for (let i = 1; i < times.length; i++) {
+                const gap = times[i] - times[i - 1];
+                if (gap > 0) intervals.push(gap);
+            }
+            if (intervals.length < 11) {
+                return { level: "unknown", cv: 0, count: times.length };
+            }
+            let mean = 0;
+            for (const gap of intervals) mean += gap;
+            mean /= intervals.length;
+            if (mean <= 0) {
+                return { level: "unknown", cv: 0, count: times.length };
+            }
+            let variance = 0;
+            for (const gap of intervals) {
+                const diff = gap - mean;
+                variance += diff * diff;
+            }
+            variance /= intervals.length;
+            const cv = Math.sqrt(variance) / mean;
+            let level = "steady";
+            if (cv > 0.40) {
+                level = "sporadic";
+            } else if (cv > 0.25) {
+                level = "variable";
+            }
+            return { level: level, cv: cv, count: times.length };
+        }
+
+        function updateTapWarning(steadiness) {
+            const el = document.getElementById("tapWarning");
+            if (!el) return;
+            if (steadiness.level === "sporadic") {
+                el.classList.add("visible");
+            } else if (steadiness.level !== "unknown" && steadiness.cv <= 0.35) {
+                el.classList.remove("visible");
+            }
+            /* A coefficient of variation between 0.35 and 0.40 keeps the
+               current state so the banner does not flicker on the boundary. */
         }
 
         function startTimerLoop() {
@@ -2139,10 +2231,12 @@
 
             if (simState.measurement === "resting") {
                 simState.restingRate = simState.tapCount;
+                simState.restingSteadiness = analyzeTapSteadiness(simState.tapTimes);
                 simState.phase = "exercise";
                 updateBackToTopEsc();
                 renderExerciseScreen();
             } else {
+                simState.afterSteadiness = analyzeTapSteadiness(simState.tapTimes);
                 simState.phase = "results";
                 updateBackToTopEsc();
                 renderResults();
@@ -2159,6 +2253,7 @@
         function renderExerciseScreen() {
             simState.phase = "exercise";
             const resting = simState.restingRate;
+            const sporadicResting = !!simState.restingSteadiness && simState.restingSteadiness.level === "sporadic";
             let restingClass = "";
             let restingMsg;
 
@@ -2173,10 +2268,15 @@
                 restingMsg = "Your resting pulse is " + resting + " bpm, above the typical resting range (60-100 bpm). Rest quietly for a few minutes before counting again.";
             }
 
+            const restingNote = sporadicResting
+                ? " Your taps were irregular, so this reading may not be accurate. Focus on feeling each beat and tap steadily."
+                : "";
+            const restingFeedbackClass = sporadicResting ? "warning" : restingClass;
+
             simContent.innerHTML = `
                 <div class="results-section">
                     <h2>Resting Pulse: ${resting} bpm</h2>
-                    <div class="results-feedback ${restingClass}">${restingMsg} Now it is time to see how exercise changes it.</div>
+                    <div class="results-feedback ${restingFeedbackClass}">${restingMsg}${restingNote} Now it is time to see how exercise changes it.</div>
                     <div class="exercise-card">
                         <h3>Now get moving!</h3>
                         <p>Go for a brisk walk or do jumping jacks for 1 minute. Exercise makes your heart beat faster so it can deliver more oxygen to your working muscles.</p>
@@ -2284,6 +2384,16 @@
                 feedbackMsg = "Your pulse stayed at " + rate + " bpm before and after exercise. Try exercising more vigorously, then count again straight away to see a change.";
             } else {
                 feedbackMsg = "Your after-exercise pulse was " + Math.abs(change) + " bpm lower than your resting pulse. This can happen if too much time passed before you counted again. Exercise, then count straight away to see the increase.";
+            }
+
+            const restingIrregular = !!simState.restingSteadiness && simState.restingSteadiness.level === "sporadic";
+            const afterIrregular = !!simState.afterSteadiness && simState.afterSteadiness.level === "sporadic";
+            if (restingIrregular || afterIrregular) {
+                const which = restingIrregular && afterIrregular
+                    ? "both counts"
+                    : (restingIrregular ? "the resting count" : "the after-exercise count");
+                feedbackMsg += " Note: your taps were irregular during " + which + ", so this comparison may be less accurate. Focus on your pulse and tap steadily with each beat.";
+                feedbackClass = "warning";
             }
 
             simState.phase = "results";
@@ -2556,6 +2666,8 @@
             simState.tapTimes = [];
             simState.measurement = "resting";
             simState.restingRate = null;
+            simState.restingSteadiness = null;
+            simState.afterSteadiness = null;
             simState.exerciseTimeLeft = simState.exerciseDuration;
             simContent.innerHTML = "";
         }
