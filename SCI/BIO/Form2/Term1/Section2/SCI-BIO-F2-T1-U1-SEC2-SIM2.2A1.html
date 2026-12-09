@@ -1985,9 +1985,10 @@
             measurement: "resting",   // resting | afterExercise
             restingRate: null,
             restingSteadiness: null,
-            restingPauses: null,
+            restingStalled: false,
             afterSteadiness: null,
-            afterPauses: null,
+            afterStalled: false,
+            runStalled: false,
             exerciseDuration: 60,
             exerciseTimeLeft: 60,
             exerciseFrame: null,
@@ -2075,6 +2076,7 @@
             simState.timeLeft = simState.duration;
             simState.tapCount = 0;
             simState.tapTimes = [];
+            simState.runStalled = false;
             simState.paused = false;
             simState.pauseStart = 0;
             simState.pausedTotal = 0;
@@ -2267,32 +2269,6 @@
             return { level: level, cv: cv, count: times.length };
         }
 
-        /* Find long gaps without tapping, including a slow start and stopping
-           before the timer ends. Paused time is already excluded because tap
-           times and the run clock are shifted together on resume. */
-        function analyzeTapPauses(times, startTime, endTime) {
-            if (!times || times.length === 0) {
-                return { hasPause: false, count: 0, longest: 0 };
-            }
-            let count = 0;
-            let longest = 0;
-            let previous = startTime;
-            for (const time of times) {
-                const gap = time - previous;
-                if (gap >= TAP_STALL_MS) {
-                    count++;
-                    if (gap > longest) longest = gap;
-                }
-                previous = time;
-            }
-            const tailGap = endTime - previous;
-            if (tailGap >= TAP_STALL_MS) {
-                count++;
-                if (tailGap > longest) longest = tailGap;
-            }
-            return { hasPause: count > 0, count: count, longest: longest };
-        }
-
         function updateTapWarning(steadiness) {
             const el = document.getElementById("tapWarning");
             if (!el) return;
@@ -2310,6 +2286,9 @@
             if (!el) return;
             const isVisible = el.classList.contains("visible");
             if (active && !isVisible) {
+                /* Remember that this reading was actually flagged, so the
+                   results note only mentions pauses the learner could see. */
+                simState.runStalled = true;
                 /* The danger banner takes over from the sporadic hint. */
                 const tapWarning = document.getElementById("tapWarning");
                 if (tapWarning) tapWarning.classList.remove("visible");
@@ -2356,19 +2335,16 @@
 
             playSound("complete");
 
-            const runEnd = simState.pulseStartTime + simState.duration * 1000;
-            const pauses = analyzeTapPauses(simState.tapTimes, simState.pulseStartTime, runEnd);
-
             if (simState.measurement === "resting") {
                 simState.restingRate = simState.tapCount;
                 simState.restingSteadiness = analyzeTapSteadiness(simState.tapTimes);
-                simState.restingPauses = pauses;
+                simState.restingStalled = simState.runStalled;
                 simState.phase = "exercise";
                 updateBackToTopEsc();
                 renderExerciseScreen();
             } else {
                 simState.afterSteadiness = analyzeTapSteadiness(simState.tapTimes);
-                simState.afterPauses = pauses;
+                simState.afterStalled = simState.runStalled;
                 simState.phase = "results";
                 updateBackToTopEsc();
                 renderResults();
@@ -2400,7 +2376,7 @@
                 restingMsg = "Your resting pulse is " + resting + " bpm, above the typical resting range (60-100 bpm). Rest quietly for a few minutes before counting again.";
             }
 
-            const pausedResting = !!simState.restingPauses && simState.restingPauses.hasPause;
+            const pausedResting = !!simState.restingStalled;
             const restingIssues = [];
             if (sporadicResting) restingIssues.push("your taps were irregular");
             if (pausedResting) restingIssues.push("you paused without tapping for a long time");
@@ -2547,8 +2523,8 @@
 
             const restingIrregular = !!simState.restingSteadiness && simState.restingSteadiness.level === "sporadic";
             const afterIrregular = !!simState.afterSteadiness && simState.afterSteadiness.level === "sporadic";
-            const restingPaused = !!simState.restingPauses && simState.restingPauses.hasPause;
-            const afterPaused = !!simState.afterPauses && simState.afterPauses.hasPause;
+            const restingPaused = !!simState.restingStalled;
+            const afterPaused = !!simState.afterStalled;
             const restingIssue = restingIrregular || restingPaused;
             const afterIssue = afterIrregular || afterPaused;
             if (restingIssue || afterIssue) {
@@ -2845,9 +2821,10 @@
             simState.measurement = "resting";
             simState.restingRate = null;
             simState.restingSteadiness = null;
-            simState.restingPauses = null;
+            simState.restingStalled = false;
             simState.afterSteadiness = null;
-            simState.afterPauses = null;
+            simState.afterStalled = false;
+            simState.runStalled = false;
             simState.exerciseTimeLeft = simState.exerciseDuration;
             simContent.innerHTML = "";
         }
