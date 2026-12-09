@@ -423,6 +423,35 @@
             color: var(--text-soft);
         }
 
+        .instruction-figure.compact {
+            max-width: 240px;
+            margin-top: 14px;
+        }
+
+        .instruction-figure.compact svg {
+            padding: 6px;
+            border-radius: 12px;
+        }
+
+        .instruction-figure.compact figcaption {
+            margin-top: 6px;
+            font-size: 0.8rem;
+            line-height: 1.45;
+        }
+
+        .exercise-reminder {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+        }
+
+        .exercise-reminder-label {
+            margin: 0 !important;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
         .volume-sliders {
             margin-top: 18px;
         }
@@ -1377,6 +1406,8 @@
             confirmResetBtn: document.getElementById("confirmResetBtn")
         };
 
+        let pulseGuideFigureSeq = 0;
+
         initializeApp();
 
         function initializeApp() {
@@ -1531,9 +1562,10 @@
            pulse on the neck just under the jawline, while the other hand presses
            the TAP button. Inline SVG keeps the sim fully offline and sharp at
            any size. */
-        function createPulseGuideFigure() {
+        function createPulseGuideFigure(options = {}) {
             const figure = document.createElement("figure");
             figure.className = "instruction-figure";
+            if (options.compact) figure.classList.add("compact");
             figure.innerHTML = `
                 <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg"
                      role="img" aria-labelledby="pulseGuideTitle">
@@ -1738,6 +1770,35 @@
                 </svg>
                 <figcaption>Feel for the pulse on the side of your neck, just under the jawline, with two fingers — then tap the TAP button with your other hand.</figcaption>
             `;
+
+            /* The same diagram can be shown in Help and again on the exercise
+               screen, so give every copy its own IDs to keep gradient and
+               filter references valid. */
+            const suffix = ++pulseGuideFigureSeq;
+            const idMap = new Map();
+            figure.querySelectorAll("[id]").forEach((el) => {
+                const oldId = el.id;
+                const newId = "pulseGuide" + suffix + "-" + oldId;
+                idMap.set(oldId, newId);
+                el.id = newId;
+            });
+            if (idMap.size) {
+                figure.querySelectorAll("*").forEach((el) => {
+                    Array.from(el.attributes).forEach((attr) => {
+                        let value = attr.value;
+                        value = value.replace(/url\(#([^)]+)\)/g, (match, id) => {
+                            const newId = idMap.get(id);
+                            return newId ? "url(#" + newId + ")" : match;
+                        });
+                        if (attr.name === "aria-labelledby") {
+                            value = value.split(/\s+/)
+                                .map((id) => idMap.get(id) || id)
+                                .join(" ");
+                        }
+                        if (value !== attr.value) el.setAttribute(attr.name, value);
+                    });
+                });
+            }
             return figure;
         }
 
@@ -2387,6 +2448,29 @@
             const hint = document.getElementById("exerciseHint");
             if (hint) hint.textContent = "Exercise complete! Count your pulse again to see how it changed.";
             playSound("complete");
+
+            const card = document.querySelector(".exercise-card");
+            if (card && !document.getElementById("exerciseReminder")) {
+                const reminder = document.createElement("div");
+                reminder.className = "exercise-reminder";
+                reminder.id = "exerciseReminder";
+                const label = document.createElement("p");
+                label.className = "exercise-reminder-label";
+                label.textContent = "Ready to count again? Check your pulse like this:";
+                reminder.appendChild(label);
+                reminder.appendChild(createPulseGuideFigure({ compact: true }));
+                card.appendChild(reminder);
+
+                /* Bring the whole card into view once the new diagram has been
+                   laid out, so the learner immediately sees how to re-check. */
+                requestAnimationFrame(() => {
+                    const fits = card.getBoundingClientRect().height <= window.innerHeight - 24;
+                    card.scrollIntoView({
+                        behavior: prefersReducedMotion() ? "auto" : "smooth",
+                        block: fits ? "center" : "start"
+                    });
+                });
+            }
         }
 
         function shuffleChoices() {
