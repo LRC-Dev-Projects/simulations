@@ -1983,6 +1983,8 @@
                 updateScrollButtons();
             }
             dom.instructionsModal.classList.add("show");
+            const modalCard = dom.instructionsModal.querySelector(".modal-card");
+            if (modalCard) modalCard.scrollTop = 0;
             try { renderVolumeSliders(); } catch (err) { /* audio section removed */ }
         }
 
