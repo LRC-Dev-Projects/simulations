@@ -656,7 +656,18 @@
             letter-spacing: 0.02em;
         }
 
+        .pulse-visual {
+            display: grid;
+            grid-template-columns: minmax(124px, 1fr) auto minmax(240px, 1fr);
+            align-items: center;
+            justify-items: center;
+            gap: 18px;
+            width: 100%;
+            max-width: 860px;
+        }
+
         .pulse-ring-wrap {
+            grid-column: 2;
             position: relative;
             width: 200px;
             height: 200px;
@@ -697,16 +708,147 @@
             pointer-events: none;
         }
 
-        .tap-count-display {
-            font-size: 1.3rem;
+        .tap-count-card {
+            grid-column: 1;
+            min-width: 124px;
+            padding: 14px 18px;
+            border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+            border-radius: 16px;
+            background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+            text-align: center;
+        }
+
+        .tap-count-label {
+            display: block;
+            font-size: 0.72rem;
             font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .tap-count-display {
+            margin-top: 3px;
             color: var(--text-soft);
         }
 
         .tap-count-display span {
-            font-size: 2rem;
+            display: block;
+            font-size: 2.6rem;
             font-weight: 800;
+            line-height: 1.05;
+            font-variant-numeric: tabular-nums;
             color: var(--accent);
+        }
+
+        .pulse-graph {
+            grid-column: 3;
+            width: 240px;
+            box-sizing: border-box;
+            padding: 10px 12px 8px;
+            border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+            border-radius: 16px;
+            background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+            text-align: left;
+        }
+
+        .pulse-graph-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 3px;
+        }
+
+        .pulse-graph-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .pulse-graph-window {
+            font-size: 0.68rem;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .pulse-graph-svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            overflow: hidden;
+        }
+
+        .pulse-graph-grid line {
+            stroke: color-mix(in srgb, var(--border) 70%, transparent);
+            stroke-width: 1;
+        }
+
+        .pulse-graph-trace {
+            fill: none;
+            stroke: var(--danger);
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            vector-effect: non-scaling-stroke;
+            filter: drop-shadow(0 0 4px color-mix(in srgb, var(--danger) 45%, transparent));
+        }
+
+        @media (max-width: 720px) and (min-width: 521px) {
+            .pulse-visual {
+                grid-template-columns: minmax(86px, 1fr) auto minmax(170px, 1fr);
+                gap: 10px;
+            }
+
+            .pulse-ring-wrap {
+                width: 160px;
+                height: 160px;
+            }
+
+            .pulse-circle {
+                width: 80px;
+                height: 80px;
+            }
+
+            .tap-count-card {
+                min-width: 0;
+                padding: 10px 12px;
+            }
+
+            .tap-count-display span {
+                font-size: 2rem;
+            }
+
+            .pulse-graph {
+                width: 170px;
+                padding: 8px 10px 6px;
+            }
+
+            .pulse-graph-label {
+                font-size: 0.66rem;
+            }
+
+            .pulse-graph-window {
+                font-size: 0.64rem;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .pulse-visual {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .pulse-visual > * {
+                grid-column: auto;
+            }
+
+            .pulse-graph {
+                width: 100%;
+                max-width: 280px;
+            }
         }
 
         .tap-warning {
@@ -1007,10 +1149,11 @@
 
         
 
-        /* Pre-start: the tap counter and TAP button stay hidden until the
-           60 s timer is actually started, so the config screen shows only
+        /* Pre-start: the tap counter, graph and TAP button stay hidden until
+           the 60 s timer is actually started, so the config screen shows only
            the guidance, the timer and the start button. */
-        .pulse-stage.pre-start .tap-count-display,
+        .pulse-stage.pre-start .tap-count-card,
+        .pulse-stage.pre-start .pulse-graph,
         .pulse-stage.pre-start .tap-btn {
             display: none;
         }
@@ -1999,6 +2142,10 @@
            running, warn them that the count is being missed. */
         const TAP_STALL_MS = 5000;
 
+        const PULSE_GRAPH_WINDOW_MS = 8000;
+        const PULSE_GRAPH_WIDTH = 240;
+        const PULSE_GRAPH_BASE = 84;
+
         const simContent = document.getElementById("simContent");
 
         function renderConfigScreen() {
@@ -2016,32 +2163,51 @@
                 <div class="pulse-stage pre-start">
                     <div class="pause-indicator" id="pauseIndicator">Paused</div>
                     <div class="timer-display" id="timerDisplay">1:00</div>
-                    <div class="pulse-ring-wrap">
-                        <div class="pulse-outer-ring"></div>
-                        <svg class="pulse-circle" id="pulseCircle" viewBox="0 0 24 24" aria-hidden="true">
-                            <defs>
-                                <clipPath id="pulseHeartClip">
-                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                                </clipPath>
-                                <linearGradient id="pulseHeartShade" x1="0.2" y1="0.1" x2="0.8" y2="1">
-                                    <stop offset="50%" stop-color="#000000" stop-opacity="0"/>
-                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.32"/>
-                                </linearGradient>
-                                <radialGradient id="pulseHeartGlow" cx="0.4" cy="0.35" r="0.6">
-                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
-                                    <stop offset="55%" stop-color="#ffffff" stop-opacity="0.16"/>
-                                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-                                </radialGradient>
-                            </defs>
-                            <path class="heart-base" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                            <g clip-path="url(#pulseHeartClip)">
-                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="url(#pulseHeartShade)"/>
-                                <ellipse cx="7.4" cy="7.2" rx="4.4" ry="3.4" fill="url(#pulseHeartGlow)" transform="rotate(-18 7.4 7.2)"/>
-                                <ellipse cx="6.6" cy="5.8" rx="1.4" ry="0.9" fill="#ffffff" fill-opacity="0.9" transform="rotate(-25 6.6 5.8)"/>
-                            </g>
-                        </svg>
+                    <div class="pulse-visual">
+                        <div class="tap-count-card">
+                            <span class="tap-count-label">Your taps</span>
+                            <div class="tap-count-display"><span id="tapCountDisplay">0</span></div>
+                        </div>
+                        <div class="pulse-ring-wrap">
+                            <div class="pulse-outer-ring"></div>
+                            <svg class="pulse-circle" id="pulseCircle" viewBox="0 0 24 24" aria-hidden="true">
+                                <defs>
+                                    <clipPath id="pulseHeartClip">
+                                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                    </clipPath>
+                                    <linearGradient id="pulseHeartShade" x1="0.2" y1="0.1" x2="0.8" y2="1">
+                                        <stop offset="50%" stop-color="#000000" stop-opacity="0"/>
+                                        <stop offset="100%" stop-color="#000000" stop-opacity="0.32"/>
+                                    </linearGradient>
+                                    <radialGradient id="pulseHeartGlow" cx="0.4" cy="0.35" r="0.6">
+                                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+                                        <stop offset="55%" stop-color="#ffffff" stop-opacity="0.16"/>
+                                        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                                    </radialGradient>
+                                </defs>
+                                <path class="heart-base" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                <g clip-path="url(#pulseHeartClip)">
+                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="url(#pulseHeartShade)"/>
+                                    <ellipse cx="7.4" cy="7.2" rx="4.4" ry="3.4" fill="url(#pulseHeartGlow)" transform="rotate(-18 7.4 7.2)"/>
+                                    <ellipse cx="6.6" cy="5.8" rx="1.4" ry="0.9" fill="#ffffff" fill-opacity="0.9" transform="rotate(-25 6.6 5.8)"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="pulse-graph">
+                            <div class="pulse-graph-head">
+                                <span class="pulse-graph-label">Pulse rhythm</span>
+                                <span class="pulse-graph-window">8 s</span>
+                            </div>
+                            <svg class="pulse-graph-svg" id="pulseGraphSvg" viewBox="0 0 240 108" role="img" aria-label="Live graph of the rhythm of your taps">
+                                <g class="pulse-graph-grid" aria-hidden="true">
+                                    <line x1="0" y1="24" x2="240" y2="24"/>
+                                    <line x1="0" y1="54" x2="240" y2="54"/>
+                                    <line x1="0" y1="84" x2="240" y2="84"/>
+                                </g>
+                                <path class="pulse-graph-trace" id="pulseGraphTrace" d="M0 84 L240 84"/>
+                            </svg>
+                        </div>
                     </div>
-                    <div class="tap-count-display">Your taps: <span id="tapCountDisplay">0</span></div>
                     <div class="tap-warning" id="tapWarning" role="status" aria-live="polite">
                         Your taps look sporadic. Focus on your pulse and tap once for every beat you feel.
                     </div>
@@ -2186,6 +2352,8 @@
                 return false;
             }
 
+            updatePulseGraph(now);
+
             /* Warn if the learner has stopped tapping, but only once counting
                has begun and only while the run is actually unpaused. */
             if (simState.tapTimes.length > 0) {
@@ -2296,6 +2464,27 @@
             } else if (!active && isVisible) {
                 el.classList.remove("visible");
             }
+        }
+
+        function updatePulseGraph(now) {
+            const trace = document.getElementById("pulseGraphTrace");
+            if (!trace) return;
+            const end = now + 400;
+            const start = end - PULSE_GRAPH_WINDOW_MS;
+            let d = "M 0 " + PULSE_GRAPH_BASE;
+            const taps = simState.tapTimes;
+            for (let i = 0; i < taps.length; i++) {
+                const x = ((taps[i] - start) / PULSE_GRAPH_WINDOW_MS) * PULSE_GRAPH_WIDTH;
+                if (x < -10 || x > PULSE_GRAPH_WIDTH + 10) continue;
+                d += " L " + (x - 10).toFixed(1) + " " + PULSE_GRAPH_BASE;
+                d += " L " + (x - 4).toFixed(1) + " " + (PULSE_GRAPH_BASE - 6);
+                d += " L " + x.toFixed(1) + " " + (PULSE_GRAPH_BASE - 48);
+                d += " L " + (x + 3).toFixed(1) + " " + (PULSE_GRAPH_BASE + 14);
+                d += " L " + (x + 6).toFixed(1) + " " + (PULSE_GRAPH_BASE - 8);
+                d += " L " + (x + 10).toFixed(1) + " " + PULSE_GRAPH_BASE;
+            }
+            d += " L " + PULSE_GRAPH_WIDTH + " " + PULSE_GRAPH_BASE;
+            if (trace.getAttribute("d") !== d) trace.setAttribute("d", d);
         }
 
         function startTimerLoop() {
