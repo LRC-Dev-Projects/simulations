@@ -374,6 +374,18 @@
         .lung-inhale { animation: inhaleLung 1.2s ease-in-out forwards; }
         .lung-exhale { animation: exhaleLung 1.2s ease-in-out forwards; }
 
+        /* Diaphragm shape reflects and HOLDS the lung state: it flattens
+           (contracts) while the lungs are full and domes (relaxes) once they
+           are empty. A transition morphs between the two resting shapes, and
+           the chosen shape persists after the motion ends. */
+        #diaphragm {
+            transform-box: fill-box;
+            transform-origin: center top;
+            transition: transform 1.2s ease-in-out;
+        }
+        #diaphragm.diaphragm-flat { transform: scaleY(0.55); }
+        #diaphragm.diaphragm-domed { transform: scaleY(1.25); }
+
         /* Air-flow highlight: bright dashes travel along the tubes in the
            direction the air moves while a breath is in progress */
         .flow-line {
@@ -470,6 +482,7 @@
             .hint-nudge { animation: none; }
             .bubble-anim { animation-duration: 0.01s; }
             .lung-inhale, .lung-exhale { animation-duration: 0.01s; }
+            #diaphragm { transition-duration: 0.01s; }
             .status-flash { animation: none; }
             /* Keep the flow highlight visible as static dashes */
             #inhaleFlow.flow-active .flow-line,
@@ -1050,7 +1063,7 @@
                                 <!-- Body silhouette (head, neck, torso) -->
                                 <g fill="url(#bodyGrad)" stroke="color-mix(in srgb, var(--accent) 40%, transparent)" stroke-width="2" stroke-linejoin="round">
                                     <ellipse cx="0" cy="-86" rx="20" ry="22"/>
-                                    <path d="M -11 -65 L -11 -53 C -20 -52, -34 -49, -47 -40 C -58 -33, -62 -22, -62 -8 L -58 30 Q -56 68, -30 68 L 30 68 Q 56 68, 58 30 L 62 -8 C 62 -22, 58 -33, 47 -40 C 34 -49, 20 -52, 11 -53 L 11 -65 Z"/>
+                                    <path d="M -11 -65 L -11 -53 C -20 -52, -34 -49, -47 -40 C -58 -33, -62 -22, -62 -8 L -58 30 Q -56 76, -30 76 L 30 76 Q 56 76, 58 30 L 62 -8 C 62 -22, 58 -33, 47 -40 C 34 -49, 20 -52, 11 -53 L 11 -65 Z"/>
                                 </g>
                                 <!-- Head highlight (spherical sheen) -->
                                 <ellipse cx="-6" cy="-92" rx="7" ry="10" fill="rgba(255,255,255,0.22)"/>
@@ -1088,9 +1101,11 @@
                                     <!-- Glossy sheen -->
                                     <path d="M 40 -26 C 44 -16, 45 -2, 44 12 C 43 20, 41 26, 38 30" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round"/>
                                 </g>
-                                <!-- Diaphragm (dome muscle) -->
-                                <path d="M -50 55 Q 0 70, 50 55 Q 38 66, 0 70 Q -38 66, -50 55 Z" fill="color-mix(in srgb, var(--accent-2) 16%, transparent)"/>
-                                <path d="M -52 54 Q 0 66, 52 54" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-dasharray="5 3"/>
+                                <!-- Diaphragm (dome muscle) — flattens on inhale, domes on exhale -->
+                                <g id="diaphragm">
+                                    <path d="M -50 55 Q 0 70, 50 55 Q 38 66, 0 70 Q -38 66, -50 55 Z" fill="color-mix(in srgb, var(--accent-2) 16%, transparent)"/>
+                                    <path d="M -52 54 Q 0 66, 52 54" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-dasharray="5 3"/>
+                                </g>
                                 <text id="lungStatus" x="0" y="84" fill="var(--muted)" font-size="12" text-anchor="middle" font-weight="700">Lungs: empty</text>
                             </g>
 
@@ -1315,6 +1330,10 @@
                 if (el) { el.classList.remove("lung-inhale"); void el.offsetWidth; el.classList.add("lung-inhale"); }
             });
 
+            /* Diaphragm contracts (flattens) and holds that shape while the lungs are full */
+            const diaphragmInhale = document.getElementById("diaphragm");
+            if (diaphragmInhale) { diaphragmInhale.classList.remove("diaphragm-domed"); diaphragmInhale.classList.add("diaphragm-flat"); }
+
             /* Bubble animation in Flask A */
             spawnBubbles("bubblesA", 5);
             playSound("bubble");
@@ -1359,6 +1378,10 @@
                 const el = document.getElementById(id);
                 if (el) { el.classList.remove("lung-exhale"); void el.offsetWidth; el.classList.add("lung-exhale"); }
             });
+
+            /* Diaphragm relaxes (domes) and holds that shape while the lungs are empty */
+            const diaphragmExhale = document.getElementById("diaphragm");
+            if (diaphragmExhale) { diaphragmExhale.classList.remove("diaphragm-flat"); diaphragmExhale.classList.add("diaphragm-domed"); }
 
             /* Bubble animation in Flask B */
             spawnBubbles("bubblesB", 5);
