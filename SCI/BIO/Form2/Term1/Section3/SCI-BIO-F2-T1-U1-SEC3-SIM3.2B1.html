@@ -77,6 +77,25 @@
             --focus: 0 0 0 3px rgba(14, 165, 233, 0.22);
         }
 
+        /* Light mode: keep the diagram on a deep bench so the pale limewater
+           (clear blue or milky white) always contrasts strongly with the
+           background, while the surrounding page stays light. */
+        html[data-theme="light"] .apparatus-svg {
+            --surface: #1d2340;
+            --surface-2: #252d52;
+            --text: #eef2ff;
+            --text-soft: #c7d0f0;
+            --muted: #98a4c8;
+            --border: rgba(255, 255, 255, 0.14);
+            --accent: #7dd3fc;
+            --accent-2: #a78bfa;
+            --cue-inhale: #34d399;
+            --cue-exhale: #f59e0b;
+            --flow-inhale: #4ade80;
+            --flow-exhale: #fbbf24;
+            --flow-outline: rgba(0, 0, 0, 0.8);
+        }
+
         * { box-sizing: border-box; }
 
         html, body {
