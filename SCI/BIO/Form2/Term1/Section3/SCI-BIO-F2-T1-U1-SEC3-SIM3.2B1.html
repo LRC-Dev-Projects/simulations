@@ -341,7 +341,7 @@
             0% { transform: translateY(0); opacity: 0.8; }
             100% { transform: translateY(-28px); opacity: 0; }
         }
-        .bubble-anim { animation: bubbleUp 0.8s ease-out forwards; }
+        .bubble-anim { animation: bubbleUp 1.15s ease-out forwards; }
 
         #inhaleArrow, #inhaleLabel, #exhaleArrow, #exhaleLabel {
             transition: stroke 0.15s ease, fill 0.15s ease;
@@ -371,8 +371,8 @@
             transform-box: fill-box;
             transform-origin: center;
         }
-        .lung-inhale { animation: inhaleLung 1.2s ease-in-out forwards; }
-        .lung-exhale { animation: exhaleLung 1.2s ease-in-out forwards; }
+        .lung-inhale { animation: inhaleLung 1.8s ease-in-out forwards; }
+        .lung-exhale { animation: exhaleLung 1.8s ease-in-out forwards; }
 
         /* Diaphragm shape reflects and HOLDS the lung state: it flattens
            (contracts) while the lungs are full and domes (relaxes) once they
@@ -381,7 +381,7 @@
         #diaphragm {
             transform-box: fill-box;
             transform-origin: center top;
-            transition: transform 1.2s ease-in-out;
+            transition: transform 1.8s ease-in-out;
         }
         #diaphragm.diaphragm-flat { transform: scaleY(0.55); }
         #diaphragm.diaphragm-domed { transform: scaleY(1.25); }
@@ -395,7 +395,7 @@
             stroke-dasharray: 5 11;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.2s ease;
+            transition: opacity 0.3s ease;
         }
         .flow-inhale { stroke: var(--flow-inhale); }
         .flow-exhale { stroke: var(--flow-exhale); }
@@ -405,7 +405,7 @@
         #inhaleFlow.flow-active .flow-line,
         #exhaleFlow.flow-active .flow-line {
             opacity: 1;
-            animation: flowDash 0.65s linear infinite;
+            animation: flowDash 0.95s linear infinite;
         }
         @keyframes flowDash {
             from { stroke-dashoffset: 0; }
@@ -466,7 +466,7 @@
         .status-cloudy #flaskBStatus { fill: var(--cue-exhale); }
         .status-milky #flaskBStatus { fill: var(--cue-inhale); }
         /* Pulse the badge whenever Flask B's status changes */
-        .status-flash { animation: statusPulse 0.7s ease; transform-box: fill-box; transform-origin: center; }
+        .status-flash { animation: statusPulse 0.9s ease; transform-box: fill-box; transform-origin: center; }
         @keyframes statusPulse {
             0% { transform: scale(1); }
             30% { transform: scale(1.12); }
@@ -495,7 +495,7 @@
 
         /* Lung fill state — air tint plus caption reflect full vs empty */
         #leftLungAir, #rightLungAir {
-            transition: opacity 0.35s ease;
+            transition: opacity 0.5s ease;
             pointer-events: none;
         }
         .lungs-full #leftLungAir, .lungs-full #rightLungAir { opacity: 0.45; }
@@ -1280,7 +1280,7 @@
                 setTimeout(() => {
                     arrow.setAttribute("marker-end", "url(#arrowMuted)");
                     clear();
-                }, 950);
+                }, 1450);
             }
         }
 
@@ -1294,7 +1294,7 @@
 
         function flashFlow(mode) {
             setFlow(mode);
-            setTimeout(() => setFlow(null), 1150);
+            setTimeout(() => setFlow(null), 1750);
         }
 
         /* --- Inhale action --- */
@@ -1344,7 +1344,7 @@
             /* Announce for screen readers */
             announce("Inhale clicked. Air bubbles through Flask A. The limewater remains clear.");
 
-            setTimeout(() => { isAnimating = false; setButtonsDisabled(false); }, 1200);
+            setTimeout(() => { isAnimating = false; setButtonsDisabled(false); }, 1800);
         }
 
         /* --- Exhale action --- */
@@ -1411,7 +1411,7 @@
                 announce("Exhale clicked. Air bubbles through Flask B. The limewater is turning milky white!");
             }
 
-            setTimeout(() => { isAnimating = false; setButtonsDisabled(false); }, 1200);
+            setTimeout(() => { isAnimating = false; setButtonsDisabled(false); }, 1800);
         }
 
         /* --- Flask B opacity update --- */
@@ -1484,10 +1484,10 @@
                 circle.setAttribute("cy", baseY);
                 circle.setAttribute("r", 3 + Math.random() * 4);
                 circle.setAttribute("fill", "rgba(180, 210, 240, 0.6)");
-                circle.style.animationDelay = (i * 0.12) + "s";
+                circle.style.animationDelay = (i * 0.16) + "s";
                 circle.classList.add("bubble-anim");
                 group.appendChild(circle);
-                setTimeout(() => { if (circle.parentNode) circle.parentNode.removeChild(circle); }, 1000);
+                setTimeout(() => { if (circle.parentNode) circle.parentNode.removeChild(circle); }, 1400);
             }
         }
 
