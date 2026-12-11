@@ -2147,6 +2147,9 @@
         const PULSE_GRAPH_WINDOW_MS = 8000;
         const PULSE_GRAPH_WIDTH = 240;
         const PULSE_GRAPH_BASE = 84;
+        /* A tap spike is "drawn" by the pen over this many ms so the trace
+           rises like a real hospital monitor instead of appearing instantly. */
+        const PULSE_GRAPH_DRAW_MS = 200;
 
         const simContent = document.getElementById("simContent");
 
@@ -2468,6 +2471,55 @@
             }
         }
 
+        /* Build a single ECG-style spike at horizontal position x. `progress`
+           (0..1) reveals the spike along its own length so the newest tap
+           animates upward from the baseline like a monitor's moving pen. */
+        function pulseSpikePath(x, progress) {
+            const base = PULSE_GRAPH_BASE;
+            const pts = [
+                [x - 10, base],
+                [x - 4, base - 6],
+                [x, base - 48],
+                [x + 3, base + 14],
+                [x + 6, base - 8],
+                [x + 10, base]
+            ];
+            let d = "";
+            if (progress >= 1) {
+                for (let i = 0; i < pts.length; i++) {
+                    d += " L " + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1);
+                }
+                return d;
+            }
+
+            const lens = [];
+            let total = 0;
+            for (let i = 1; i < pts.length; i++) {
+                const len = Math.hypot(
+                    pts[i][0] - pts[i - 1][0],
+                    pts[i][1] - pts[i - 1][1]
+                );
+                lens.push(len);
+                total += len;
+            }
+
+            let remaining = total * Math.max(0, progress);
+            for (let i = 1; i < pts.length; i++) {
+                const len = lens[i - 1];
+                if (remaining >= len) {
+                    d += " L " + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1);
+                    remaining -= len;
+                } else {
+                    const frac = len === 0 ? 0 : remaining / len;
+                    const px = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * frac;
+                    const py = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * frac;
+                    d += " L " + px.toFixed(1) + " " + py.toFixed(1);
+                    break;
+                }
+            }
+            return d;
+        }
+
         function updatePulseGraph(now) {
             const trace = document.getElementById("pulseGraphTrace");
             if (!trace) return;
@@ -2475,17 +2527,21 @@
             const start = end - PULSE_GRAPH_WINDOW_MS;
             let d = "M 0 " + PULSE_GRAPH_BASE;
             const taps = simState.tapTimes;
+            let penDown = false;
             for (let i = 0; i < taps.length; i++) {
                 const x = ((taps[i] - start) / PULSE_GRAPH_WINDOW_MS) * PULSE_GRAPH_WIDTH;
                 if (x < -10 || x > PULSE_GRAPH_WIDTH + 10) continue;
-                d += " L " + (x - 10).toFixed(1) + " " + PULSE_GRAPH_BASE;
-                d += " L " + (x - 4).toFixed(1) + " " + (PULSE_GRAPH_BASE - 6);
-                d += " L " + x.toFixed(1) + " " + (PULSE_GRAPH_BASE - 48);
-                d += " L " + (x + 3).toFixed(1) + " " + (PULSE_GRAPH_BASE + 14);
-                d += " L " + (x + 6).toFixed(1) + " " + (PULSE_GRAPH_BASE - 8);
-                d += " L " + (x + 10).toFixed(1) + " " + PULSE_GRAPH_BASE;
+                /* Only the newest tap animates; everything older is complete. */
+                const isNewest = i === taps.length - 1;
+                const progress = isNewest
+                    ? Math.max(0, Math.min(1, (now - taps[i]) / PULSE_GRAPH_DRAW_MS))
+                    : 1;
+                d += pulseSpikePath(x, progress);
+                if (isNewest && progress < 1) penDown = true;
             }
-            d += " L " + PULSE_GRAPH_WIDTH + " " + PULSE_GRAPH_BASE;
+            /* While the newest spike is still being drawn, stop the trace at the
+               pen tip instead of drawing the flat baseline ahead of it. */
+            if (!penDown) d += " L " + PULSE_GRAPH_WIDTH + " " + PULSE_GRAPH_BASE;
             if (trace.getAttribute("d") !== d) trace.setAttribute("d", d);
         }
 
