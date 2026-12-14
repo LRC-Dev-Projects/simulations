@@ -1710,7 +1710,7 @@
             figure.className = "instruction-figure";
             if (options.compact) figure.classList.add("compact");
             figure.innerHTML = `
-                <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg"
+                <svg viewBox="0 0 480 335" xmlns="http://www.w3.org/2000/svg"
                      role="img" aria-labelledby="pulseGuideTitle">
                     <title id="pulseGuideTitle">A side view of the head showing two fingers resting on the neck just below the jawline to feel the pulse, while the other hand presses the TAP button</title>
 
@@ -1765,7 +1765,7 @@
                         </filter>
                     </defs>
 
-                    <line x1="240" y1="26" x2="240" y2="284" style="stroke: var(--border)"
+                    <line x1="240" y1="26" x2="240" y2="320" style="stroke: var(--border)"
                           stroke-width="2" stroke-dasharray="6 7"/>
 
                     <!-- Left: shoulders / torso. Drawn AFTER the head (see
@@ -1879,59 +1879,70 @@
                              C72 196 106 204 122 200
                              C128 198 132 194 133 193
                              C156 202 182 214 196 228
-                             C202 246 205 264 206 282
-                             L22 282
-                             C21 264 21 246 22 228 Z"
+                             C202 258 205 298 206 318
+                             L22 318
+                             C21 298 21 258 22 228 Z"
                           fill="url(#shirtGrad)" stroke="#48536a" stroke-width="2.5" stroke-linejoin="round"/>
                     <!-- Collar band just below the neckline -->
                     <path d="M58 192 C78 205 104 210 122 203" fill="none"
                           stroke="#a9b6d0" stroke-width="2" opacity="0.5"/>
                     <!-- Side creases -->
-                    <path d="M44 252 C38 262 34 272 33 282" fill="none"
+                    <path d="M44 270 C38 288 34 303 33 318" fill="none"
                           stroke="#48536a" stroke-width="2" opacity="0.5"/>
-                    <path d="M188 252 C193 262 196 272 197 282" fill="none"
+                    <path d="M188 270 C193 288 196 303 197 318" fill="none"
                           stroke="#48536a" stroke-width="2" opacity="0.5"/>
 
                     <!-- Shadow under the fingers on the neck -->
-                    <ellipse cx="112" cy="166" rx="16" ry="11" fill="#b97a53"
-                             opacity="0.22" transform="rotate(-35 112 166)"/>
+                    <ellipse cx="124" cy="166" rx="16" ry="11" fill="#b97a53"
+                             opacity="0.22" transform="rotate(-35 124 166)"/>
 
                     <!-- Measuring hand: two fingers under the jaw (tips just
                          below the jawline, on the side of the neck) -->
                     <g filter="url(#handOutline)">
-                        <line x1="8" y1="319" x2="70" y2="227" stroke="url(#skinHandL)"
-                              stroke-width="36" stroke-linecap="round"/>
-                        <ellipse cx="84" cy="203" rx="27" ry="23" fill="url(#skinHandL)"
-                                 transform="rotate(-32 84 203)"/>
-                        <line x1="72" y1="219" x2="96" y2="203" stroke="url(#skinHandL)"
+                        <path d="M26 226 L42 302 L96 214" fill="none" stroke="url(#skinHandL)"
+                              stroke-width="33" stroke-linecap="round" stroke-linejoin="round"/>
+                        <ellipse cx="96" cy="203" rx="27" ry="23" fill="url(#skinHandL)"
+                                 transform="rotate(-32 96 203)"/>
+                        <line x1="84" y1="219" x2="108" y2="203" stroke="url(#skinHandL)"
                               stroke-width="12" stroke-linecap="round"/>
-                        <path d="M96 187 C101 177 106 166 112 155" fill="none" stroke="url(#skinHandL)"
+                        <path d="M108 187 C113 177 118 166 124 155" fill="none" stroke="url(#skinHandL)"
                               stroke-width="10" stroke-linecap="round"/>
-                        <path d="M106 193 C110 185 114 176 118 167" fill="none" stroke="url(#skinHandL)"
+                        <path d="M118 193 C122 185 126 176 130 167" fill="none" stroke="url(#skinHandL)"
                               stroke-width="10" stroke-linecap="round"/>
                     </g>
+                    <!-- Short sleeve capping the shoulder of the measuring arm -->
+                    <path d="M3.5 216.4 Q22 201 42.7 208.2 L51.8 251.2
+                             Q32 258 12.6 259.4 Z"
+                          fill="url(#shirtGrad)"/>
+                    <path d="M42.7 208.2 Q22 201 3.5 216.4 L12.6 259.4
+                             Q32 258 51.8 251.2"
+                          fill="none" stroke="#48536a" stroke-width="2.4"
+                          stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M16 254 Q33 258.5 50 250" fill="none" stroke="#48536a"
+                          stroke-width="1.8" stroke-linecap="round" opacity="0.35"/>
                     <!-- Finger separation, creases and highlights -->
-                    <path d="M102 185 C105 177 108 170 111 164" fill="none"
+                    <path d="M114 185 C117 177 120 170 123 164" fill="none"
                           stroke="#c9855f" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
-                    <path d="M93 183 C97 174 101 166 106 158" fill="none"
+                    <path d="M105 183 C109 174 113 166 118 158" fill="none"
                           stroke="#ffe3cc" stroke-width="2.2" stroke-linecap="round" opacity="0.45"/>
-                    <path d="M105 189 C109 182 112 176 115 171" fill="none"
+                    <path d="M117 189 C121 182 124 176 127 171" fill="none"
                           stroke="#ffe3cc" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-                    <path d="M76 189 C83 184 92 182 99 184" fill="none"
+                    <path d="M88 189 C95 184 104 182 111 184" fill="none"
                           stroke="#c9855f" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-                    <path d="M62 229 q10 -6 20 -5" fill="none" stroke="#c9855f"
+                    <path d="M74 229 q10 -6 20 -5" fill="none" stroke="#c9855f"
                           stroke-width="2" stroke-linecap="round" opacity="0.35"/>
                     <!-- Fingernails -->
-                    <ellipse cx="112" cy="155" rx="4.6" ry="3.2" fill="#fbe3d2"
-                             stroke="#d99f7c" stroke-width="0.8" transform="rotate(-38 112 155)"/>
-                    <ellipse cx="117" cy="167" rx="4.6" ry="3.2" fill="#fbe3d2"
-                             stroke="#d99f7c" stroke-width="0.8" transform="rotate(-38 117 167)"/>
-                    <path d="M110 153 q2 -1 4 0" fill="none" stroke="#ffffff"
+                    <ellipse cx="124" cy="155" rx="4.6" ry="3.2" fill="#fbe3d2"
+                             stroke="#d99f7c" stroke-width="0.8" transform="rotate(-38 124 155)"/>
+                    <ellipse cx="129" cy="167" rx="4.6" ry="3.2" fill="#fbe3d2"
+                             stroke="#d99f7c" stroke-width="0.8" transform="rotate(-38 129 167)"/>
+                    <path d="M122 153 q2 -1 4 0" fill="none" stroke="#ffffff"
                           stroke-width="0.8" stroke-linecap="round" opacity="0.7"/>
-                    <path d="M115 165 q2 -1 4 0" fill="none" stroke="#ffffff"
+                    <path d="M127 165 q2 -1 4 0" fill="none" stroke="#ffffff"
                           stroke-width="0.8" stroke-linecap="round" opacity="0.7"/>
 
                     <!-- Right: TAP button -->
+                    <g transform="translate(0,20)">
                     <g filter="url(#softShadow)">
                         <rect x="300" y="225" width="130" height="58" rx="16"
                               fill="url(#buttonGrad)" stroke="#0a7fb0" stroke-width="2.5"/>
@@ -1980,6 +1991,7 @@
                     <ellipse cx="296" cy="158" rx="4" ry="5" fill="#fbe3d2"
                              stroke="#d99f7c" stroke-width="0.8"
                              transform="rotate(-38 296 158)"/>
+                    </g>
                 </svg>
                 <figcaption>Feel for the pulse on the side of your neck, just under the jawline, with two fingers — then tap the TAP button with your other hand.</figcaption>
             `;
