@@ -1715,7 +1715,7 @@
                     <title id="pulseGuideTitle">A side view of the head showing two fingers resting on the neck just below the jawline to feel the pulse, while the other hand presses the TAP button</title>
 
                     <defs>
-                        <linearGradient id="skinHead" gradientUnits="userSpaceOnUse" x1="50" y1="28" x2="166" y2="212">
+                        <linearGradient id="skinHead" gradientUnits="userSpaceOnUse" x1="45" y1="18" x2="175" y2="175">
                             <stop offset="0" stop-color="#ffdabd"/>
                             <stop offset="0.55" stop-color="#f5c09a"/>
                             <stop offset="1" stop-color="#dd9c74"/>
@@ -1768,97 +1768,161 @@
                     <line x1="240" y1="26" x2="240" y2="284" style="stroke: var(--border)"
                           stroke-width="2" stroke-dasharray="6 7"/>
 
-                    <!-- Left: shoulders / torso, behind the neck -->
-                    <path d="M26 282 C34 226 74 196 116 196 C158 196 196 226 206 282 Z"
-                          fill="url(#shirtGrad)" stroke="#48536a" stroke-width="2.5" stroke-linejoin="round"/>
-                    <path d="M74 210 C90 232 144 232 160 210" fill="none"
-                          stroke="#a9b6d0" stroke-width="2" opacity="0.45"/>
-                    <path d="M48 258 C42 267 38 275 37 282" fill="none"
-                          stroke="#48536a" stroke-width="2" opacity="0.5"/>
-                    <path d="M182 258 C188 267 192 275 193 282" fill="none"
-                          stroke="#48536a" stroke-width="2" opacity="0.5"/>
+                    <!-- Left: shoulders / torso. Drawn AFTER the head (see
+                         below) so its neckline tucks around the neck base
+                         and the shoulders sit proportionately under it. -->
 
-                    <!-- Left: side-profile head and neck, facing right -->
-                    <path d="M84 200
-                             L84 150
-                             C84 141 82 135 78 130
-                             C64 120 56 110 52 96
-                             C56 60 84 34 112 36
-                             C136 38 148 56 148 78
-                             C148 84 152 88 158 95
-                             L165 103
-                             C166 106 161 108 157 110
-                             C154 112 155 116 151 120
-                             C154 124 152 128 148 131
-                             C144 135 137 137 131 134
-                             C126 132 120 134 116 140
-                             L114 158 L114 200
-                             C104 206 90 206 84 200 Z"
-                          fill="url(#skinHead)" stroke="#c0805a" stroke-width="2.5" stroke-linejoin="round"/>
+                    <!-- Left: side-profile head and neck, facing right.
+                         Silhouette retraced from Head.png (large rounded
+                         cranium, pointed nose, small lips/chin, jaw running
+                         diagonally up to a large ear); skin and hair fills
+                         are unchanged. -->
+                    <path d="M48 189
+                             C50 180 54 170 58 162
+                             C61 155 63 147 61 138
+                             C59 129 53 120 48 110
+                             C43 100 39 90 40 78
+                             C41 62 50 44 66 32
+                             C82 20 104 12 124 15
+                             C144 18 162 30 170 50
+                             C175 62 176 74 176 86
+                             C176 92 179 98 183 103
+                             C186 107 189 109 188 113
+                             C187 117 182 120 179 122
+                             C177 124 177 127 179 129
+                             C181 131 179 133 177 135
+                             C175 139 175 143 176 148
+                             C177 154 174 160 170 163
+                             C160 170 146 173 138 178
+                             C134 185 132 192 132 200
+                             C104 206 70 201 48 189 Z"
+                          fill="url(#skinHead)" stroke="#2b2b2b" stroke-width="2.8" stroke-linejoin="round"/>
 
-                    <!-- Hair -->
-                    <path d="M52 96
-                             C48 62 74 34 108 33
-                             C134 32 150 47 151 68
-                             C140 58 124 52 108 55
-                             C84 58 70 74 69 94
-                             C72 104 76 114 80 122
-                             C81 126 81 130 79 133
-                             C62 124 54 110 52 96 Z"
+                    <!-- Hair (same fill as before, following the new cranium) -->
+                    <path d="M170 50
+                             C160 30 142 17 120 15
+                             C98 13 76 20 61 34
+                             C48 46 40 63 41 83
+                             C42 97 45 109 50 116
+                             C54 121 60 122 64 118
+                             C60 99 64 77 76 61
+                             C90 44 111 34 132 34
+                             C148 34 162 40 170 50 Z"
                           fill="url(#hairGrad)" stroke="#2c1f13" stroke-width="1.5"/>
-                    <path d="M64 88 C59 68 75 45 101 40" fill="none" stroke="#8a6a4a"
+                    <path d="M58 86 C54 62 66 40 90 30" fill="none" stroke="#8a6a4a"
                           stroke-width="2.4" stroke-linecap="round" opacity="0.55"/>
-                    <path d="M56 102 C53 84 60 64 76 51" fill="none" stroke="#8a6a4a"
+                    <path d="M50 94 C47 72 56 52 74 40" fill="none" stroke="#8a6a4a"
                           stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
 
-                    <!-- Ear -->
-                    <ellipse cx="87" cy="97" rx="9" ry="13" fill="url(#skinHead)"
-                             stroke="#b97f5c" stroke-width="2.5" transform="rotate(-10 87 97)"/>
-                    <path d="M87 90 q6 6 0 14" fill="none" stroke="#b97f5c"
-                          stroke-width="2" stroke-linecap="round"/>
-                    <path d="M85 96 q4 4 0 8" fill="none" stroke="#d29a74"
-                          stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+                    <!-- Ear, as drawn in Head.png: not a closed oval but a
+                         tilted ear with a thick outer rim that starts at a
+                         blunt tip at the upper right, arches over the top,
+                         runs down the left side and diagonally down to the
+                         lobe bend at the bottom right (where the jawline
+                         continues). The front edge is open in the source;
+                         here the same skin-filled shape is closed along
+                         that front edge, with the rim drawn over it. -->
+                    <path d="M98 85
+                             C92 77 82 75 77 81
+                             C71 88 70 98 72 107
+                             C74 116 80 122 88 125
+                             C93 127 98 128 100 126
+                             C101 120 99 110 98 100
+                             C98 94 98 88 98 85 Z"
+                          fill="url(#skinHead)"/>
+                    <!-- Thick outer rim (the heavy line in Head.png), curving
+                         at the lobe bend into the start of the jawline -->
+                    <path d="M98 85
+                             C92 77 82 75 77 81
+                             C71 88 70 98 72 107
+                             C74 116 80 122 88 125
+                             C93 128 99 130 102 131" fill="none"
+                          stroke="#2b2b2b" stroke-width="2.6" stroke-linecap="round"/>
+                    <!-- Inner helix: thin arc inside the rim, fading out -->
+                    <path d="M96 100 C90 88 83 81 78 84 C74 88 74 99 77 109" fill="none"
+                          stroke="#2b2b2b" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+                    <!-- Antihelix groove: top bar, then diagonally down-left,
+                         then diagonally down-right toward the lobe -->
+                    <path d="M84 91 C88 89 92 90 93 93 C90 100 86 106 83 110 C86 115 89 119 90 122" fill="none"
+                          stroke="#2b2b2b" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+                    <!-- Short middle diagonal -->
+                    <path d="M94 99 C92 104 90 109 89 113" fill="none"
+                          stroke="#2b2b2b" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+                    <!-- Lobe: small S-curve hooking at the bottom -->
+                    <path d="M95 111 C93 116 93 119 94 122 C92 124 90 124 89 123" fill="none"
+                          stroke="#2b2b2b" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
 
-                    <!-- Jawline -->
-                    <path d="M131 134 C119 131 105 124 92 114" fill="none"
-                          stroke="#c0805a" stroke-width="2.4" stroke-linecap="round"/>
+                    <!-- Jawline: from below the ear diagonally down to the
+                         chin underside, as in Head.png. The measuring
+                         fingertips below sit just under this line. -->
+                    <path d="M102 131 C118 140 132 148 148 153 C156 156 162 158 167 159" fill="none"
+                          stroke="#2b2b2b" stroke-width="2.4" stroke-linecap="round"/>
+
+                    <!-- Shoulders / torso, now sized to the head: the
+                         shoulder line meets the neck at its base (back of
+                         neck at left, front of neck at right), slopes
+                         gently out to the shoulder points at y228, and the
+                         sides then fall nearly straight to the bottom of
+                         the figure instead of forming a dome. Drawn after
+                         the head so the neckline curve tucks around the
+                         neck base (covering the neck's bottom edge); the
+                         measuring hand is drawn after this and stays on
+                         top, with its fingertips above the collar. -->
+                    <path d="M22 228
+                             C30 208 40 194 52 184
+                             C72 196 106 204 122 200
+                             C128 198 132 194 133 193
+                             C156 202 182 214 196 228
+                             C202 246 205 264 206 282
+                             L22 282
+                             C21 264 21 246 22 228 Z"
+                          fill="url(#shirtGrad)" stroke="#48536a" stroke-width="2.5" stroke-linejoin="round"/>
+                    <!-- Collar band just below the neckline -->
+                    <path d="M58 192 C78 205 104 210 122 203" fill="none"
+                          stroke="#a9b6d0" stroke-width="2" opacity="0.5"/>
+                    <!-- Side creases -->
+                    <path d="M44 252 C38 262 34 272 33 282" fill="none"
+                          stroke="#48536a" stroke-width="2" opacity="0.5"/>
+                    <path d="M188 252 C193 262 196 272 197 282" fill="none"
+                          stroke="#48536a" stroke-width="2" opacity="0.5"/>
 
                     <!-- Shadow under the fingers on the neck -->
-                    <ellipse cx="111" cy="150" rx="16" ry="11" fill="#b97a53"
-                             opacity="0.22" transform="rotate(-35 111 150)"/>
+                    <ellipse cx="112" cy="163" rx="16" ry="11" fill="#b97a53"
+                             opacity="0.22" transform="rotate(-35 112 163)"/>
 
-                    <!-- Measuring hand: one continuous silhouette, two fingers under the jaw -->
+                    <!-- Measuring hand: two fingers under the jaw (tips just
+                         below the jawline, on the side of the neck) -->
                     <g filter="url(#handOutline)">
-                        <line x1="8" y1="304" x2="70" y2="212" stroke="url(#skinHandL)"
-                              stroke-width="42" stroke-linecap="round"/>
-                        <ellipse cx="84" cy="188" rx="27" ry="23" fill="url(#skinHandL)"
-                                 transform="rotate(-32 84 188)"/>
-                        <line x1="72" y1="204" x2="96" y2="188" stroke="url(#skinHandL)"
-                              stroke-width="18" stroke-linecap="round"/>
-                        <path d="M96 172 C101 162 106 151 112 140" fill="none" stroke="url(#skinHandL)"
-                              stroke-width="15" stroke-linecap="round"/>
-                        <path d="M106 178 C110 170 114 161 118 152" fill="none" stroke="url(#skinHandL)"
-                              stroke-width="15" stroke-linecap="round"/>
+                        <line x1="8" y1="316" x2="70" y2="224" stroke="url(#skinHandL)"
+                              stroke-width="36" stroke-linecap="round"/>
+                        <ellipse cx="84" cy="200" rx="27" ry="23" fill="url(#skinHandL)"
+                                 transform="rotate(-32 84 200)"/>
+                        <line x1="72" y1="216" x2="96" y2="200" stroke="url(#skinHandL)"
+                              stroke-width="12" stroke-linecap="round"/>
+                        <path d="M96 184 C101 174 106 163 112 152" fill="none" stroke="url(#skinHandL)"
+                              stroke-width="10" stroke-linecap="round"/>
+                        <path d="M106 190 C110 182 114 173 118 164" fill="none" stroke="url(#skinHandL)"
+                              stroke-width="10" stroke-linecap="round"/>
                     </g>
                     <!-- Finger separation, creases and highlights -->
-                    <path d="M102 170 C105 162 108 155 111 149" fill="none"
+                    <path d="M102 182 C105 174 108 167 111 161" fill="none"
                           stroke="#c9855f" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
-                    <path d="M93 168 C97 159 101 151 106 143" fill="none"
+                    <path d="M93 180 C97 171 101 163 106 155" fill="none"
                           stroke="#ffe3cc" stroke-width="2.2" stroke-linecap="round" opacity="0.45"/>
-                    <path d="M105 174 C109 167 112 161 115 156" fill="none"
+                    <path d="M105 186 C109 179 112 173 115 168" fill="none"
                           stroke="#ffe3cc" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-                    <path d="M76 174 C83 169 92 167 99 169" fill="none"
+                    <path d="M76 186 C83 181 92 179 99 181" fill="none"
                           stroke="#c9855f" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-                    <path d="M62 214 q10 -6 20 -5" fill="none" stroke="#c9855f"
+                    <path d="M62 226 q10 -6 20 -5" fill="none" stroke="#c9855f"
                           stroke-width="2" stroke-linecap="round" opacity="0.35"/>
                     <!-- Fingernails -->
-                    <ellipse cx="112" cy="140" rx="4.6" ry="3.2" fill="#fbe3d2"
-                             stroke="#d99f7c" stroke-width="0.8" transform="rotate(-38 112 140)"/>
-                    <ellipse cx="117" cy="152" rx="4.6" ry="3.2" fill="#fbe3d2"
-                             stroke="#d99f7c" stroke-width="0.8" transform="rotate(-38 117 152)"/>
-                    <path d="M110 138 q2 -1 4 0" fill="none" stroke="#ffffff"
+                    <ellipse cx="112" cy="152" rx="4.6" ry="3.2" fill="#fbe3d2"
+                             stroke="#d99f7c" stroke-width="0.8" transform="rotate(-38 112 152)"/>
+                    <ellipse cx="117" cy="164" rx="4.6" ry="3.2" fill="#fbe3d2"
+                             stroke="#d99f7c" stroke-width="0.8" transform="rotate(-38 117 164)"/>
+                    <path d="M110 150 q2 -1 4 0" fill="none" stroke="#ffffff"
                           stroke-width="0.8" stroke-linecap="round" opacity="0.7"/>
-                    <path d="M115 150 q2 -1 4 0" fill="none" stroke="#ffffff"
+                    <path d="M115 162 q2 -1 4 0" fill="none" stroke="#ffffff"
                           stroke-width="0.8" stroke-linecap="round" opacity="0.7"/>
 
                     <!-- Right: TAP button -->
