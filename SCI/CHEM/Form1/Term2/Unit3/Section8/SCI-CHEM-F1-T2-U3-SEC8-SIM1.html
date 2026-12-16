@@ -497,12 +497,32 @@
         .pb-state-pill[data-state="solid"] { background: color-mix(in srgb, var(--accent) 20%, var(--surface)); }
         .pb-state-pill[data-state="liquid"] { background: color-mix(in srgb, var(--success) 20%, var(--surface)); }
         .pb-state-pill[data-state="gas"] { background: color-mix(in srgb, var(--danger) 18%, var(--surface)); }
+        /* Widen the sim card so Missions (left) and the box controls
+           (right) can sit beside the container without shrinking it. */
+        #simContainer { width: min(100%, 1180px); }
+        .pb-stage-row {
+            display: grid;
+            grid-template-columns: 240px minmax(0, 1fr) 260px;
+            grid-template-areas: "missions stage actions";
+            gap: 14px;
+            align-items: start;
+        }
+        .pb-missions-panel { grid-area: missions; }
+        .pb-side-actions {
+            grid-area: actions;
+            display: grid;
+            gap: 10px;
+            align-content: start;
+        }
+        .pb-side-actions button { width: 100%; justify-content: center; }
         .pb-stage-wrap {
+            grid-area: stage;
             position: relative;
             /* Cap the displayed box size so the pb-head stays on screen
                while the Heat/Energy slider below it is being used. */
             max-width: 680px;
             margin: 0 auto;
+            width: 100%;
         }
         #pbCanvas {
             display: block;
@@ -580,7 +600,7 @@
         .pb-note strong { color: var(--text); }
         .pb-panels {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 12px;
             margin-top: 14px;
         }
@@ -656,6 +676,15 @@
             font-weight: 700;
         }
         table.pb-compare thead th.pb-col-active { background: color-mix(in srgb, var(--accent) 30%, var(--surface-2)); }
+        @media (max-width: 980px) {
+            /* Stack narrow screens: box first, then its buttons/note,
+               then the Missions list. */
+            .pb-stage-row {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-areas: "stage" "actions" "missions";
+            }
+            .pb-side-actions { max-width: 680px; width: 100%; margin: 0 auto; }
+        }
         @media (max-width: 760px) {
             .pb-panels { grid-template-columns: 1fr; }
             .pb-slider-scale span:nth-child(2) { display: none; }
@@ -727,10 +756,28 @@
                         <div class="pb-state-pill" id="pbStatePill" data-state="solid" role="status">🧊 Solid · Cold</div>
                     </div>
 
-                    <div class="pb-stage-wrap">
+                    <div class="pb-stage-row">
+                        <section class="pb-panel pb-missions-panel" aria-labelledby="pbMissionsHeading">
+                            <h3 id="pbMissionsHeading">🎯 Missions</h3>
+                            <ul class="pb-missions" id="pbMissions">
+                                <li data-mission="solid"><span class="pb-mission-box" aria-hidden="true"></span><span>Freeze it: slide to <strong>Cold</strong> and see the neat grid vibrate.</span></li>
+                                <li data-mission="liquid"><span class="pb-mission-box" aria-hidden="true"></span><span>Melt it: slide to <strong>Warm</strong> and watch particles drop and slide.</span></li>
+                                <li data-mission="gas"><span class="pb-mission-box" aria-hidden="true"></span><span>Vaporise it: slide to <strong>Hot</strong> and watch them fill the box.</span></li>
+                                <li data-mission="compressed"><span class="pb-mission-box" aria-hidden="true"></span><span>Squeeze the gas: press <strong>Compress Box</strong> while it is Hot.</span></li>
+                            </ul>
+                        </section>
+
+                        <div class="pb-stage-wrap">
                         <canvas id="pbCanvas" width="1120" height="720" role="img"
                             aria-label="Glass box of particles. In the Solid state they sit in a neat grid and vibrate slightly."></canvas>
-                        <div class="pb-lid-badge" id="pbLidBadge">Lid open</div>
+                            <div class="pb-lid-badge" id="pbLidBadge">Lid open</div>
+                        </div>
+
+                        <aside class="pb-panel pb-side-actions" aria-label="Box controls">
+                            <button type="button" class="primary-btn" id="pbCompressBtn">🗜️ Compress Box</button>
+                            <button type="button" class="secondary-btn" id="pbPauseBtn" aria-pressed="false">⏸️ Pause particles</button>
+                            <p class="pb-note" id="pbNote" aria-live="polite"></p>
+                        </aside>
                     </div>
 
                     <div class="pb-controls">
@@ -751,11 +798,6 @@
                             <span>💨 Hot<br>Gas</span>
                         </div>
 
-                        <div class="pb-actions">
-                            <button type="button" class="primary-btn" id="pbCompressBtn">🗜️ Compress Box</button>
-                            <button type="button" class="secondary-btn" id="pbPauseBtn" aria-pressed="false">⏸️ Pause particles</button>
-                            <p class="pb-note" id="pbNote" aria-live="polite"></p>
-                        </div>
                     </div>
 
                     <div class="pb-panels">
@@ -774,15 +816,6 @@
                             <p id="pbExampleWhy" style="margin-top:10px;"></p>
                         </section>
 
-                        <section class="pb-panel" aria-labelledby="pbMissionsHeading">
-                            <h3 id="pbMissionsHeading">🎯 Missions</h3>
-                            <ul class="pb-missions" id="pbMissions">
-                                <li data-mission="solid"><span class="pb-mission-box" aria-hidden="true"></span><span>Freeze it: slide to <strong>Cold</strong> and see the neat grid vibrate.</span></li>
-                                <li data-mission="liquid"><span class="pb-mission-box" aria-hidden="true"></span><span>Melt it: slide to <strong>Warm</strong> and watch particles drop and slide.</span></li>
-                                <li data-mission="gas"><span class="pb-mission-box" aria-hidden="true"></span><span>Vaporise it: slide to <strong>Hot</strong> and watch them fill the box.</span></li>
-                                <li data-mission="compressed"><span class="pb-mission-box" aria-hidden="true"></span><span>Squeeze the gas: press <strong>Compress Box</strong> while it is Hot.</span></li>
-                            </ul>
-                        </section>
                     </div>
 
                     <div class="pb-complete" id="pbComplete" role="status">
