@@ -1055,6 +1055,22 @@
             height: auto;
         }
 
+        .exercise-jj-title {
+            margin: 0 0 8px;
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+        }
+
+        /* When the reminder takes the exercise figure's slot (see
+           completeExercise), drop the reminder's top border/padding so
+           it sits in the slot like the diagram it replaces. */
+        .exercise-jj.exercise-reminder {
+            padding-top: 0;
+            border-top: none;
+        }
+
         /* Assessment questions */
         .assessment-section {
             margin-top: 32px;
@@ -2736,6 +2752,7 @@
                         <h3>Now get moving!</h3>
                         <p>Go for a brisk walk or do jumping jacks for 1 minute. Exercise makes your heart beat faster so it can deliver more oxygen to your working muscles.</p>
                         <div class="exercise-jj" aria-hidden="true">
+                            <div class="exercise-jj-title">Jumping Jacks</div>
                             <svg viewBox="0 0 620 250" role="img" aria-label="Three-step guide: stand straight, jump with arms up and legs apart, then land straight again">
                                 <g fill="none" stroke="currentColor" stroke-width="2.6">
                                     <rect x="10" y="6" width="190" height="34" rx="11"/>
@@ -2789,9 +2806,9 @@
                                     <circle cx="509" cy="88" r="2.6"/><circle cx="521" cy="88" r="2.6"/>
                                 </g>
                                 <g fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M175 150 H200"/>
+                                    <path d="M180 150 H205"/>
                                     <path d="M199 143 L208 150 L199 157"/>
-                                    <path d="M380 150 H405"/>
+                                    <path d="M385 150 H410"/>
                                     <path d="M404 143 L413 150 L404 157"/>
                                     <path d="M310 203 L310 192"/>
                                     <path d="M304 197 L310 189 L316 197"/>
@@ -2879,14 +2896,24 @@
             const card = document.querySelector(".exercise-card");
             if (card && !document.getElementById("exerciseReminder")) {
                 const reminder = document.createElement("div");
-                reminder.className = "exercise-reminder";
+                reminder.className = "exercise-jj exercise-reminder";
                 reminder.id = "exerciseReminder";
                 const label = document.createElement("p");
                 label.className = "exercise-reminder-label";
                 label.textContent = "Ready to count again? Check your pulse like this:";
                 reminder.appendChild(label);
                 reminder.appendChild(createPulseGuideFigure({ compact: true }));
-                card.appendChild(reminder);
+                /* The exercise is done, so the jumping-jacks diagram is no
+                   longer needed: swap the reminder figure into its place
+                   (same slot above the timer) instead of appending it at
+                   the bottom of the card. Fall back to appending if the
+                   exercise figure is not found. */
+                const exerciseFigure = card.querySelector(".exercise-jj");
+                if (exerciseFigure) {
+                    exerciseFigure.replaceWith(reminder);
+                } else {
+                    card.appendChild(reminder);
+                }
 
                 /* Bring the whole card into view once the new diagram has been
                    laid out, so the learner immediately sees how to re-check. */
