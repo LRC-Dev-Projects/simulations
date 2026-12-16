@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     BLANK SIMULATION TEMPLATE
+     Search "DEV-EDIT" to find all 6 zones you need to edit:
+       1. DEV-EDIT: SIM CONFIG
+       2. DEV-EDIT: PAGE TITLE
+       3. DEV-EDIT: SIM AREA
+       4. DEV-EDIT: SIM STYLES
+       5. DEV-EDIT: SIM LOGIC
+       6. DEV-EDIT: FOOTER
+     Everything else is chrome (theme/fullscreen/help/reset) —
+     DO NOT EDIT unless you know what you're doing.
+     ============================================================ -->
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- ============================================================
+         DEV-EDIT: PAGE TITLE
+         Change the browser tab title here.
+         Search "DEV-EDIT" to find every place you need to change.
+         ============================================================ -->
+    <title>The Particle Box Simulator — Solids, Liquids & Gases</title>
+    <style>
+        /* ============================================================
+           CHROME — DO NOT EDIT
+           Theme variables, base layout, topbar, buttons, modal, footer.
+           ============================================================ */
+
+        :root {
+            color-scheme: dark;
+            --bg: #0f1222;
+            --bg-soft: #171b31;
+            --surface: #1d2340;
+            --surface-2: #252d52;
+            --text: #eef2ff;
+            --text-soft: #c7d0f0;
+            --muted: #98a4c8;
+            --border: rgba(255, 255, 255, 0.12);
+            --accent: #7dd3fc;
+            --accent-2: #a78bfa;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --danger: #fb7185;
+            --shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --focus: 0 0 0 3px rgba(125, 211, 252, 0.35);
+        }
+
+        html[data-theme="light"] {
+            color-scheme: light;
+            --bg: #f4f7ff;
+            --bg-soft: #e7edff;
+            --surface: #ffffff;
+            --surface-2: #eef3ff;
+            --text: #17203f;
+            --text-soft: #344267;
+            --muted: #5d6b95;
+            --border: rgba(23, 32, 63, 0.12);
+            --accent: #0ea5e9;
+            --accent-2: #7c3aed;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #e11d48;
+            --shadow: 0 18px 40px rgba(46, 64, 112, 0.14);
+            --focus: 0 0 0 3px rgba(14, 165, 233, 0.22);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+            font-family: Arial, Helvetica, sans-serif;
+            background:
+                radial-gradient(circle at top right, rgba(167, 139, 250, 0.12), transparent 30%),
+                radial-gradient(circle at top left, rgba(125, 211, 252, 0.12), transparent 25%),
+                var(--bg);
+            color: var(--text);
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font: inherit;
+        }
+
+        button {
+            border: 0;
+            cursor: pointer;
+            transition: transform 0.18s ease, opacity 0.18s ease, background 0.18s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible,
+        select:focus-visible {
+            outline: none;
+            box-shadow: var(--focus);
+        }
+
+        .app-shell {
+            max-width: 1180px;
+            margin: 0 auto;
+            min-height: calc(100vh - 32px);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+            background: color-mix(in srgb, var(--surface) 92%, transparent);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .brand-badge {
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: white;
+            font-weight: 700;
+            box-shadow: var(--shadow);
+        }
+
+        .brand-copy {
+            min-width: 0;
+        }
+
+        .brand-copy h1,
+        .brand-copy p {
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand-copy h1 {
+            font-size: 1.08rem;
+        }
+
+        .brand-copy p {
+            color: var(--muted);
+            margin-top: 2px;
+            font-size: 0.92rem;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .control-btn,
+        .primary-btn,
+        .secondary-btn,
+        .ghost-btn,
+        .danger-btn,
+        .nav-btn {
+            border-radius: 999px;
+            padding: 11px 16px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-icon {
+            width: 1em;
+            height: 1em;
+            vertical-align: -0.125em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .control-btn,
+        .secondary-btn,
+        .nav-btn {
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #ffffff;
+            box-shadow: var(--shadow);
+        }
+
+        .ghost-btn {
+            background: transparent;
+            color: var(--text-soft);
+            border: 1px dashed var(--border);
+        }
+
+        .danger-btn {
+            background: color-mix(in srgb, var(--danger) 18%, var(--surface));
+            color: var(--text);
+            border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+        }
+
+        .pulse-help {
+            position: relative;
+        }
+
+        .pulse-help::after {
+            content: "";
+            position: absolute;
+            inset: -4px;
+            border-radius: 999px;
+            border: 2px solid color-mix(in srgb, var(--warning) 70%, transparent);
+            animation: pulseRing 1.7s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes pulseRing {
+            0% {
+                opacity: 0.9;
+                transform: scale(0.98);
+            }
+
+            70% {
+                opacity: 0;
+                transform: scale(1.12);
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .screen {
+            display: none;
+            flex: 1;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        .center-stage {
+            flex: 1;
+            display: grid;
+            place-items: center;
+            padding: 8px;
+        }
+
+        .hero-card,
+        .modal-card {
+            width: min(100%, 920px);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+        }
+
+        .hero-card {
+            padding: clamp(24px, 4vw, 42px);
+            text-align: center;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+            color: var(--text-soft);
+            border: 1px solid var(--border);
+        }
+
+        .hero-card h2 {
+            margin: 0 0 12px;
+            font-size: clamp(2rem, 4vw, 3rem);
+            line-height: 1.08;
+        }
+
+        .hero-card p {
+            width: min(100%, 700px);
+            margin: 0 auto;
+            color: var(--text-soft);
+            font-size: 1.05rem;
+            line-height: 1.65;
+        }
+
+        .hero-actions {
+            margin-top: 26px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .sim-layout {
+            flex: 1;
+            display: grid;
+            place-items: center;
+            padding: 8px;
+        }
+
+        .sim-card {
+            width: min(100%, 960px);
+            padding: clamp(18px, 3vw, 28px);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(6, 10, 20, 0.64);
+            z-index: 60;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-card {
+            padding: clamp(18px, 3vw, 30px);
+            position: relative;
+            /* Keep tall modals usable on short screens: cap the card height
+               and let its body scroll so the footer buttons stay reachable. */
+            max-height: min(90vh, 90dvh);
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 44px;
+            height: 44px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        .modal-card h3 {
+            margin: 0 0 12px;
+            font-size: clamp(1.35rem, 2vw, 1.8rem);
+        }
+
+        .modal-card p,
+        .modal-card li {
+            color: var(--text-soft);
+            line-height: 1.65;
+        }
+
+        .modal-card ul {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+
+        .volume-sliders {
+            margin-top: 18px;
+        }
+
+        .volume-sliders h3 {
+            margin: 0 0 10px;
+            font-size: 1.05rem;
+        }
+
+        .volume-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .volume-row label {
+            flex: 0 0 150px;
+            color: var(--text-soft);
+            font-size: 0.92rem;
+        }
+
+        .volume-row input[type="range"] {
+            flex: 1;
+            accent-color: var(--accent);
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .button-row {
+            margin-top: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .footer-note {
+            text-align: center;
+            color: var(--muted);
+            padding-bottom: 4px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 12px;
+            }
+
+            .topbar {
+                padding: 12px;
+            }
+
+            .controls {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+
+        /* ============================================================
+           DEV-EDIT: SIM STYLES
+           Add your simulation CSS below. Do not modify chrome CSS above.
+           Search "DEV-EDIT" to find every place you need to change.
+           ============================================================ */
+
+        /* --- Particle Box simulation --- */
+        .pb-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .pb-head h2 { margin: 0; font-size: clamp(1.25rem, 2.4vw, 1.7rem); }
+        .pb-head .pb-sub { margin: 4px 0 0; color: var(--muted); font-size: 0.94rem; }
+        .pb-state-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-weight: 800;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            white-space: nowrap;
+        }
+        .pb-state-pill[data-state="solid"] { background: color-mix(in srgb, var(--accent) 20%, var(--surface)); }
+        .pb-state-pill[data-state="liquid"] { background: color-mix(in srgb, var(--success) 20%, var(--surface)); }
+        .pb-state-pill[data-state="gas"] { background: color-mix(in srgb, var(--danger) 18%, var(--surface)); }
+        .pb-stage-wrap { position: relative; }
+        #pbCanvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            background: #e8f4ff;
+        }
+        .pb-lid-badge {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            background: rgba(15, 23, 42, 0.72);
+            color: #fff;
+            pointer-events: none;
+        }
+        .pb-controls {
+            margin-top: 14px;
+            padding: 16px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+        }
+        .pb-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .pb-preset {
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-weight: 800;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-soft);
+        }
+        .pb-preset[aria-pressed="true"] {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #fff;
+            border-color: transparent;
+        }
+        .pb-slider-label { display: block; font-weight: 800; margin-bottom: 8px; }
+        .pb-slider-label .pb-energy { color: var(--muted); font-weight: 700; }
+        #pbHeat {
+            width: 100%;
+            height: 18px;
+            accent-color: var(--accent);
+            cursor: pointer;
+            margin: 2px 0 6px;
+        }
+        .pb-slider-scale {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-align: center;
+        }
+        .pb-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        #pbCompressBtn { font-size: 1.02rem; padding: 13px 20px; }
+        #pbCompressBtn.shake { animation: pbShake 0.4s ease; }
+        @keyframes pbShake {
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        .pb-note { flex: 1 1 260px; margin: 0; color: var(--text-soft); line-height: 1.55; }
+        .pb-note strong { color: var(--text); }
+        .pb-panels {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+        .pb-panel {
+            padding: 14px 16px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            background: color-mix(in srgb, var(--surface-2) 35%, transparent);
+        }
+        .pb-panel h3 { margin: 0 0 8px; font-size: 1.02rem; }
+        .pb-panel p, .pb-panel li { color: var(--text-soft); line-height: 1.55; }
+        .pb-panel ul { margin: 0; padding-left: 18px; }
+        .pb-panel p { margin: 0; }
+        .pb-facts { display: grid; gap: 8px; }
+        .pb-facts div { display: grid; gap: 1px; }
+        .pb-facts dt { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+        .pb-facts dd { margin: 0; color: var(--text-soft); line-height: 1.45; }
+        .pb-examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+        .pb-example-chip {
+            padding: 6px 11px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            font-weight: 700;
+            color: var(--text-soft);
+            font-size: 0.92rem;
+        }
+        .pb-missions { list-style: none; padding: 0 !important; display: grid; gap: 8px; }
+        .pb-missions li { display: flex; gap: 8px; align-items: flex-start; }
+        .pb-mission-box {
+            flex: none;
+            width: 22px; height: 22px;
+            display: inline-grid; place-items: center;
+            border-radius: 6px;
+            border: 2px solid var(--border);
+            font-size: 0.85rem;
+            margin-top: 1px;
+        }
+        .pb-missions li.done .pb-mission-box { background: var(--success); border-color: var(--success); color: #fff; }
+        .pb-missions li.done span:last-child { color: var(--muted); text-decoration: line-through; }
+        .pb-complete {
+            display: none;
+            margin-top: 12px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-weight: 800;
+            text-align: center;
+            background: color-mix(in srgb, var(--success) 18%, var(--surface));
+            border: 1px solid color-mix(in srgb, var(--success) 45%, transparent);
+        }
+        .pb-complete.show { display: block; }
+        .pb-table-wrap { margin-top: 14px; overflow-x: auto; }
+        .pb-table-wrap h3 { margin: 0 0 8px; }
+        table.pb-compare {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 560px;
+            font-size: 0.94rem;
+        }
+        table.pb-compare th, table.pb-compare td {
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            text-align: left;
+            line-height: 1.45;
+            color: var(--text-soft);
+            vertical-align: top;
+        }
+        table.pb-compare thead th { background: var(--surface-2); color: var(--text); }
+        table.pb-compare tbody th { background: color-mix(in srgb, var(--surface-2) 55%, transparent); color: var(--text); white-space: nowrap; }
+        table.pb-compare td[data-col].pb-col-active {
+            background: color-mix(in srgb, var(--accent) 14%, transparent);
+            color: var(--text);
+            font-weight: 700;
+        }
+        table.pb-compare thead th.pb-col-active { background: color-mix(in srgb, var(--accent) 30%, var(--surface-2)); }
+        @media (max-width: 760px) {
+            .pb-panels { grid-template-columns: 1fr; }
+            .pb-slider-scale span:nth-child(2) { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #pbCompressBtn.shake { animation: none; }
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand-wrap">
+                <div class="brand-badge" id="brandBadge">SIM</div>
+                <div class="brand-copy">
+                    <h1 id="brandTitle">Simulation Title Placeholder</h1>
+                    <p id="brandSubtitle">Offline interactive learning shell</p>
+                </div>
+            </div>
+
+            <div class="controls">
+                <!-- ===== OPTIONAL: AUDIO TOGGLE BUTTON =====
+                     Delete this button (and the DEV-EDIT: AUDIO script section below)
+                     if you do not want sound in your sim. -->
+                <button id="audioBtn" class="control-btn" type="button" aria-label="Mute audio" title="Audio on">
+                  <svg class="btn-icon" id="audioOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                  <svg class="btn-icon" id="audioOffIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+                </button>
+                <!-- ===== END AUDIO TOGGLE BUTTON ===== -->
+                <button class="control-btn pulse-help" id="helpBtn" aria-label="Open instructions">❔ Help</button>
+                <button class="control-btn" id="themeToggleBtn" aria-label="Switch theme">🌙 Dark</button>
+                <button class="control-btn" id="fullscreenBtn" aria-label="Toggle fullscreen"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg> Full Screen</button>
+                <button class="danger-btn" id="resetBtn" aria-label="Reset simulation"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 9 8 9"/></svg> Reset</button>
+            </div>
+        </header>
+
+        <main class="screen active" id="homeScreen">
+            <div class="center-stage">
+                <section class="hero-card">
+                    <div class="eyebrow" id="homeEyebrow">Template Shell Ready</div>
+                    <h2 id="homeTitle">Replace This Title With Your Simulation Name</h2>
+                    <p id="homeDescription">
+                        This is a blank offline-ready template. Build your simulation logic in the DEV AREA.
+                    </p>
+                    <div class="hero-actions">
+                        <button class="primary-btn" id="startBtn">Start</button>
+                        <button class="secondary-btn" id="openInstructionsBtn">Read Instructions</button>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <main class="screen" id="simScreen">
+            <div class="sim-layout">
+                <section class="sim-card" id="simContainer">
+                    <!-- ============================================================
+                         DEV-EDIT: SIM AREA
+                         Particle Box: canvas glass box + Heat/Energy slider +
+                         Compress Box lid — wired up in DEV-EDIT: SIM LOGIC.
+                         Search "DEV-EDIT" to find every place you need to change.
+                         ============================================================ -->
+                    <div class="pb-head">
+                        <div>
+                            <h2>🔬 The Particle Box</h2>
+                            <p class="pb-sub">Same particles, three states of matter. Heat them, melt them, fly them — then squeeze them!</p>
+                        </div>
+                        <div class="pb-state-pill" id="pbStatePill" data-state="solid" role="status">🧊 Solid · Cold</div>
+                    </div>
+
+                    <div class="pb-stage-wrap">
+                        <canvas id="pbCanvas" width="1520" height="960" role="img"
+                            aria-label="Glass box of particles. In the Solid state they sit in a neat grid and vibrate slightly."></canvas>
+                        <div class="pb-lid-badge" id="pbLidBadge">Lid open</div>
+                    </div>
+
+                    <div class="pb-controls">
+                        <div class="pb-presets" role="group" aria-label="Jump to a state">
+                            <button type="button" class="pb-preset" data-pb-heat="10" aria-pressed="true">❄️ Cold — Solid</button>
+                            <button type="button" class="pb-preset" data-pb-heat="50" aria-pressed="false">💧 Warm — Liquid</button>
+                            <button type="button" class="pb-preset" data-pb-heat="90" aria-pressed="false">💨 Hot — Gas</button>
+                        </div>
+
+                        <label class="pb-slider-label" for="pbHeat">
+                            🌡️ Heat / Energy <span class="pb-energy" id="pbEnergyLabel">— low energy</span>
+                        </label>
+                        <input type="range" id="pbHeat" min="0" max="100" step="1" value="10"
+                            aria-label="Heat and energy" aria-valuetext="Cold, Solid">
+                        <div class="pb-slider-scale" aria-hidden="true">
+                            <span>❄️ Cold<br>Solid</span>
+                            <span>💧 Warm<br>Liquid</span>
+                            <span>💨 Hot<br>Gas</span>
+                        </div>
+
+                        <div class="pb-actions">
+                            <button type="button" class="primary-btn" id="pbCompressBtn">🗜️ Compress Box</button>
+                            <button type="button" class="secondary-btn" id="pbPauseBtn" aria-pressed="false">⏸️ Pause particles</button>
+                            <p class="pb-note" id="pbNote" aria-live="polite"></p>
+                        </div>
+                    </div>
+
+                    <div class="pb-panels">
+                        <section class="pb-panel" aria-labelledby="pbNoticeHeading">
+                            <h3 id="pbNoticeHeading">👀 What to notice</h3>
+                            <dl class="pb-facts">
+                                <div><dt>Arrangement</dt><dd id="pbFactArrangement"></dd></div>
+                                <div><dt>Movement</dt><dd id="pbFactMovement"></dd></div>
+                                <div><dt>Shape &amp; volume</dt><dd id="pbFactFills"></dd></div>
+                            </dl>
+                        </section>
+
+                        <section class="pb-panel" aria-labelledby="pbExamplesHeading">
+                            <h3 id="pbExamplesHeading">🏠 Everyday examples</h3>
+                            <div class="pb-examples" id="pbExamples"></div>
+                            <p id="pbExampleWhy" style="margin-top:10px;"></p>
+                        </section>
+
+                        <section class="pb-panel" aria-labelledby="pbMissionsHeading">
+                            <h3 id="pbMissionsHeading">🎯 Missions</h3>
+                            <ul class="pb-missions" id="pbMissions">
+                                <li data-mission="solid"><span class="pb-mission-box" aria-hidden="true"></span><span>Freeze it: slide to <strong>Cold</strong> and see the neat grid vibrate.</span></li>
+                                <li data-mission="liquid"><span class="pb-mission-box" aria-hidden="true"></span><span>Melt it: slide to <strong>Warm</strong> and watch particles drop and slide.</span></li>
+                                <li data-mission="gas"><span class="pb-mission-box" aria-hidden="true"></span><span>Vaporise it: slide to <strong>Hot</strong> and watch them fill the box.</span></li>
+                                <li data-mission="compressed"><span class="pb-mission-box" aria-hidden="true"></span><span>Squeeze the gas: press <strong>Compress Box</strong> while it is Hot.</span></li>
+                            </ul>
+                        </section>
+                    </div>
+
+                    <div class="pb-complete" id="pbComplete" role="status">
+                        ★ Mission complete! You explored all three states of matter — and squeezed a gas. ★
+                    </div>
+
+                    <div class="pb-table-wrap">
+                        <h3>📊 Compare the three states</h3>
+                        <table class="pb-compare" id="pbCompareTable" aria-label="Comparison of solid, liquid and gas particles">
+                            <thead>
+                                <tr>
+                                    <th scope="col">&nbsp;</th>
+                                    <th scope="col" data-col="solid">🧊 Solid</th>
+                                    <th scope="col" data-col="liquid">💧 Liquid</th>
+                                    <th scope="col" data-col="gas">💨 Gas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">Arrangement</th>
+                                    <td data-col="solid">Neat, regular grid; particles touching</td>
+                                    <td data-col="liquid">Close together, but messy and random</td>
+                                    <td data-col="gas">Far apart, spread out randomly</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Movement</th>
+                                    <td data-col="solid">Vibrate slightly in fixed positions</td>
+                                    <td data-col="liquid">Slide and roll over each other</td>
+                                    <td data-col="gas">Fly fast in all directions, bounce off walls</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Shape &amp; volume</th>
+                                    <td data-col="solid">Own shape and own volume</td>
+                                    <td data-col="liquid">Own volume; takes the shape of its container</td>
+                                    <td data-col="gas">Fills the whole container — shape and volume change</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Can it be compressed?</th>
+                                    <td data-col="solid">Hardly at all — particles already touching</td>
+                                    <td data-col="liquid">Hardly at all — particles already close</td>
+                                    <td data-col="gas">Yes! Lots of empty space between particles</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- ============================================================
+             DEV-EDIT: FOOTER
+             Change the footer text below.
+             Search "DEV-EDIT" to find every place you need to change.
+             ============================================================ -->
+        <div class="footer-note">
+            The particles never change — heating and compressing only changes how they are arranged and how they move. Works fully offline.
+        </div>
+    </div>
+
+    <div class="modal" id="instructionsModal" role="dialog" aria-modal="true" aria-labelledby="instructionsHeading">
+        <section class="modal-card">
+            <button class="close-btn" id="closeInstructionsBtn" aria-label="Close instructions">×</button>
+            <h3 id="instructionsHeading">How to Use This Simulation</h3>
+            <div id="instructionsBody"></div>
+            <div class="button-row" style="margin-top: 18px; justify-content: flex-start;">
+                <button class="primary-btn" id="gotItBtn">Got it</button>
+            </div>
+        </section>
+    </div>
+
+    <div class="modal" id="resetConfirmModal" role="dialog" aria-modal="true" aria-labelledby="resetConfirmHeading">
+        <section class="modal-card">
+            <button class="close-btn" id="closeResetConfirmBtn" aria-label="Close reset confirmation">×</button>
+            <h3 id="resetConfirmHeading">Reset simulation?</h3>
+            <p>This will clear your current progress and return you to the home screen.</p>
+            <div class="button-row" style="margin-top: 18px; justify-content: flex-start;">
+                <button class="secondary-btn" id="cancelResetBtn">Cancel</button>
+                <button class="danger-btn" id="confirmResetBtn">Reset</button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        "use strict";
+
+        /* Safety net: never allow a native form submission. Builders often
+           add forms to this shell; without a JS handler a submit navigates
+           the page to its own URL, which Chrome blocks with an "Unsafe
+           attempt to load URL" error when the file runs from file:// inside
+           an iframe. Capture-phase, unconditional. */
+        document.addEventListener("submit", function (event) {
+            event.preventDefault();
+        }, true);
+
+        /* ============================================================
+           DEV-EDIT: SIM CONFIG
+           Change title, subtitle, description, instructions here.
+           Search "DEV-EDIT" to find every place you need to change.
+
+           Field notes:
+             simId          - must be UNIQUE per sim. Used as the
+                               sessionStorage key prefix (theme, help-seen,
+                               and any state you persist). Colliding
+                               simIds will clobber each other's saved data.
+             title           - shown in <title>, topbar, and home screen.
+             subtitle        - shown under the title in the topbar.
+             badgeText       - short text in the topbar logo badge.
+             homeEyebrow     - small pill label above the home title.
+             homeDescription - paragraph text on the home screen.
+             instructions    - array of strings rendered as a bullet list
+                                in the Help/Instructions modal.
+           ============================================================ */
+        const SIM_CONFIG = {
+            templateVersion: "2.2.1", // do not change — identifies which template base this sim was built from
+            simId: "particle-box-simulator",
+            title: "The Particle Box Simulator",
+            subtitle: "Solids, liquids and gases — watch the particles move!",
+            badgeText: "PB",
+            homeEyebrow: "States of Matter · Model Particles",
+            homeDescription:
+                "A glass box full of tiny particles is yours to heat up and squeeze. Drag the Heat/Energy slider from Cold to Hot and watch the same particles change from a neat solid grid, to a sliding liquid, to a fast-flying gas. Then try to squash the gas with the heavy lid!",
+            instructions: [
+                "Drag the Heat/Energy slider at the bottom. Cold makes a solid, Warm makes a liquid, and Hot makes a gas.",
+                "Look closely: how are the particles arranged, and how are they moving in each state?",
+                "While the particles are a gas, press Compress Box and watch the heavy lid push down. Try pressing it in a solid or a liquid too — what happens?",
+                "Tick off all four missions: explore the solid, the liquid, the gas, and compress the gas.",
+                "Use Reset any time to start again. This file runs completely offline — no internet is needed."
+            ]
+        };
+
+        /* ============================================================
+           DEV-EDIT: AUDIO (OPTIONAL)
+           Audio is completely optional. If you don't want sound in your
+           sim, delete this whole section AND the #audioBtn button in the
+           header above (search "OPTIONAL: AUDIO TOGGLE BUTTON").
+
+           All sounds here work fully offline - no internet connection
+           is ever needed. There are two ways to give a sound to a slot
+           in SOUND_FILES below:
+
+             1. Leave it as "" (empty string) to use a built-in
+                synthesized "beep" tone instead of a real audio file.
+                This needs no file at all and always works offline.
+
+             2. Paste a base64 "data URI" string, like:
+                "data:audio/mp3;base64,AAAA..."
+                To make one: convert your .mp3 or .wav file to base64
+                text (many free online converters do this, or your
+                own audio editor), then paste that text after the
+                "data:audio/mp3;base64," prefix shown above. This keeps
+                the sound baked directly into this one HTML file, so
+                there is nothing else to ship and nothing to break if
+                the file is moved. Note it makes the file bigger
+                (roughly 1.37x the size of the original audio), so this
+                is best for short sound effects, not music or narration.
+
+             3. Alternatively, point to a separate audio file next to
+                this HTML file, e.g. "sounds/correct.mp3" - but then you
+                must remember to ship that file alongside this one.
+
+           Search "DEV-EDIT" to find every place you need to change.
+           ============================================================ */
+        const SOUND_FILES = {
+            click: "",     // played on general button/option clicks
+            correct: "",   // played when the learner answers correctly
+            wrong: "",     // played when the learner answers incorrectly
+            typing: "",    // played per-keystroke or per-character reveal
+            complete: ""   // played when the simulation/activity finishes
+            // Feel free to add your own keys here (e.g. levelUp: "") and
+            // call playSound("levelUp") from your DEV-EDIT: SIM LOGIC code.
+        };
+
+        /* Each sound belongs to a category. The "effects" category always gets a
+           volume slider in the Help window. Any OTHER category name you use here
+           (for example "voice" for narration you add yourself) automatically gets
+           its own labelled slider in the Help window — and if no sound uses it,
+           no slider appears. */
+        const SOUND_CATEGORIES = {
+            click: "effects",
+            typing: "effects",
+            correct: "effects",
+            wrong: "effects",
+            complete: "effects",
+            // narration: "voice",   // example: your own added sound in its own category
+        };
+        /* Optional nicer slider labels. Category name used if missing. */
+        const CATEGORY_LABELS = { effects: "Sound effects", voice: "Voice / narration" };
+
+        /* ---- Audio engine below. Safe to leave untouched. ---- */
+        let audioCtx = null;
+        let audioEnabled = true;
+        const AUDIO_STORAGE_KEY = () => `sim:${SIM_CONFIG.simId}:audioMuted`;
+        const channelVolumes = {};   // category -> 0..1
+        const VOL_STORAGE_KEY = (cat) => `sim:${SIM_CONFIG.simId}:vol:${cat}`;
+
+        function getCategories() {
+            const cats = new Set(["effects"]);
+            Object.values(SOUND_CATEGORIES).forEach((c) => cats.add(c));
+            return [...cats];
+        }
+        function loadVolumes() {
+            getCategories().forEach((cat) => {
+                const raw = storageGet(VOL_STORAGE_KEY(cat));
+                const n = raw === null || raw === "" ? 100 : Number(raw);
+                channelVolumes[cat] = Number.isFinite(n) ? Math.min(100, Math.max(0, n)) / 100 : 1;
+            });
+        }
+        function volumeFor(name) {
+            const cat = SOUND_CATEGORIES[name] || "effects";
+            return channelVolumes[cat] != null ? channelVolumes[cat] : 1;
+        }
+
+        function ensureAudioCtx() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playTone(freq, durationMs, type, volume, startDelayMs) {
+            const ctx = ensureAudioCtx();
+            if (!ctx) return;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const t0 = ctx.currentTime + (startDelayMs || 0) / 1000;
+            osc.type = type || "sine";
+            osc.frequency.setValueAtTime(freq, t0);
+            gain.gain.setValueAtTime(volume != null ? volume : 0.15, t0);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + durationMs / 1000);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + durationMs / 1000);
+        }
+
+        const SYNTH_SOUNDS = {
+            click:    (v) => playTone(600, 60, "square", 0.06 * v),
+            typing:   (v) => playTone(420, 30, "square", 0.04 * v),
+            correct:  (v) => { playTone(523, 120, "sine", 0.15 * v); playTone(784, 180, "sine", 0.15 * v, 110); },
+            wrong:    (v) => playTone(180, 250, "sawtooth", 0.12 * v),
+            complete: (v) => { playTone(523, 120, "sine", 0.15 * v); playTone(659, 120, "sine", 0.15 * v, 120); playTone(784, 250, "sine", 0.15 * v, 240); },
+        };
+
+        function playSound(name) {
+            if (!audioEnabled) return;
+            const v = volumeFor(name);
+            if (v <= 0) return;
+            const src = SOUND_FILES[name];
+            if (src) {
+                try {
+                    const a = new Audio(src);
+                    a.volume = v;
+                    a.play().catch(() => {});
+                } catch (err) { /* ignore */ }
+                return;
+            }
+            const synth = SYNTH_SOUNDS[name];
+            if (synth) { try { synth(v); } catch (err) { /* ignore */ } }
+        }
+        // Example usage from your own sim logic:
+        // playSound("correct"); // call anywhere in your DEV-EDIT: SIM LOGIC code
+
+        function updateAudioButton() {
+            const btn = dom.audioBtn;
+            if (!btn) return;
+            const onIcon = document.getElementById("audioOnIcon");
+            const offIcon = document.getElementById("audioOffIcon");
+            if (audioEnabled) {
+                if (onIcon) onIcon.style.display = "";
+                if (offIcon) offIcon.style.display = "none";
+                btn.setAttribute("title", "Audio on");
+                btn.setAttribute("aria-label", "Mute audio");
+            } else {
+                if (onIcon) onIcon.style.display = "none";
+                if (offIcon) offIcon.style.display = "";
+                btn.setAttribute("title", "Audio muted");
+                btn.setAttribute("aria-label", "Unmute audio");
+            }
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            storageSet(AUDIO_STORAGE_KEY(), audioEnabled ? "" : "1");
+            updateAudioButton();
+            if (audioEnabled) playSound("click");
+        }
+
+        function loadAudioSetting() {
+            loadVolumes();
+            audioEnabled = storageGet(AUDIO_STORAGE_KEY()) !== "1";
+            updateAudioButton();
+        }
+
+        function renderVolumeSliders() {
+            const body = dom.instructionsBody;
+            if (!body) return;
+            let container = document.getElementById("volumeSliders");
+            if (!container) {
+                container = document.createElement("div");
+                container.id = "volumeSliders";
+                container.className = "volume-sliders";
+                body.appendChild(container);
+            }
+            container.replaceChildren();
+
+            const heading = document.createElement("h3");
+            heading.textContent = "Audio volume";
+            container.appendChild(heading);
+
+            getCategories().forEach((cat) => {
+                const repName = Object.keys(SOUND_CATEGORIES).find((n) => SOUND_CATEGORIES[n] === cat) || "click";
+                const row = document.createElement("div");
+                row.className = "volume-row";
+
+                const label = document.createElement("label");
+                label.textContent = CATEGORY_LABELS[cat] || cat;
+
+                const input = document.createElement("input");
+                input.type = "range";
+                input.min = "0";
+                input.max = "100";
+                input.step = "5";
+                input.value = String(Math.round((channelVolumes[cat] != null ? channelVolumes[cat] : 1) * 100));
+
+                input.addEventListener("input", () => {
+                    channelVolumes[cat] = Number(input.value) / 100;
+                    storageSet(VOL_STORAGE_KEY(cat), input.value);
+                });
+                input.addEventListener("change", () => {
+                    playSound(repName);
+                });
+
+                row.appendChild(label);
+                row.appendChild(input);
+                container.appendChild(row);
+            });
+        }
+
+        /* ============================================================
+           CHROME — DO NOT EDIT
+           ============================================================ */
+        const state = {
+            currentScreen: "home",
+            theme: "dark"
+        };
+
+        const dom = {
+            html: document.documentElement,
+            brandBadge: document.getElementById("brandBadge"),
+            brandTitle: document.getElementById("brandTitle"),
+            brandSubtitle: document.getElementById("brandSubtitle"),
+            homeEyebrow: document.getElementById("homeEyebrow"),
+            homeTitle: document.getElementById("homeTitle"),
+            homeDescription: document.getElementById("homeDescription"),
+            homeScreen: document.getElementById("homeScreen"),
+            simScreen: document.getElementById("simScreen"),
+            simContainer: document.getElementById("simContainer"),
+            startBtn: document.getElementById("startBtn"),
+            openInstructionsBtn: document.getElementById("openInstructionsBtn"),
+            audioBtn: document.getElementById("audioBtn"), // null if audio section removed — safe
+            helpBtn: document.getElementById("helpBtn"),
+            themeToggleBtn: document.getElementById("themeToggleBtn"),
+            fullscreenBtn: document.getElementById("fullscreenBtn"),
+            resetBtn: document.getElementById("resetBtn"),
+            instructionsModal: document.getElementById("instructionsModal"),
+            instructionsBody: document.getElementById("instructionsBody"),
+            closeInstructionsBtn: document.getElementById("closeInstructionsBtn"),
+            gotItBtn: document.getElementById("gotItBtn"),
+            resetConfirmModal: document.getElementById("resetConfirmModal"),
+            closeResetConfirmBtn: document.getElementById("closeResetConfirmBtn"),
+            cancelResetBtn: document.getElementById("cancelResetBtn"),
+            confirmResetBtn: document.getElementById("confirmResetBtn")
+        };
+
+        initializeApp();
+
+        function initializeApp() {
+            // One-time cleanup: earlier template versions saved to
+            // localStorage, which outlives the tab. Remove any of this sim's
+            // stale keys so shared machines carry no leftover learner data.
+            try {
+                Object.keys(localStorage)
+                    .filter((k) => k.indexOf(SIM_CONFIG.simId + "-") === 0)
+                    .forEach((k) => localStorage.removeItem(k));
+            } catch (err) { /* storage unavailable */ }
+            applyConfigToUI();
+            bindEvents();
+            renderInstructions();
+            loadTheme();
+            loadHelpSeen();
+            try { loadAudioSetting(); } catch (err) { /* audio section removed */ }
+        }
+
+        function loadHelpSeen() {
+            const seen = storageGet(SIM_CONFIG.simId + "-help-seen");
+            if (seen === "true") {
+                dom.helpBtn.classList.remove("pulse-help");
+            }
+        }
+
+        function applyConfigToUI() {
+            document.title = SIM_CONFIG.title;
+            dom.brandBadge.textContent = SIM_CONFIG.badgeText;
+            dom.brandTitle.textContent = SIM_CONFIG.title;
+            dom.brandSubtitle.textContent = SIM_CONFIG.subtitle;
+            dom.homeEyebrow.textContent = SIM_CONFIG.homeEyebrow;
+            dom.homeTitle.textContent = SIM_CONFIG.title;
+            dom.homeDescription.textContent = SIM_CONFIG.homeDescription;
+        }
+
+        function bindEvents() {
+            if (dom.audioBtn) dom.audioBtn.addEventListener("click", toggleAudio);
+            dom.startBtn.addEventListener("click", () => {
+                showScreen("sim");
+                devInit();
+            });
+            dom.openInstructionsBtn.addEventListener("click", openInstructionsModal);
+            dom.helpBtn.addEventListener("click", () => {
+                dom.helpBtn.classList.remove("pulse-help");
+                storageSet(SIM_CONFIG.simId + "-help-seen", "true");
+                openInstructionsModal();
+            });
+            dom.closeInstructionsBtn.addEventListener("click", closeInstructionsModal);
+            dom.gotItBtn.addEventListener("click", closeInstructionsModal);
+            dom.instructionsModal.addEventListener("click", (event) => {
+                if (event.target === dom.instructionsModal) {
+                    closeInstructionsModal();
+                }
+            });
+
+            dom.themeToggleBtn.addEventListener("click", toggleTheme);
+            dom.fullscreenBtn.addEventListener("click", toggleFullscreen);
+            dom.resetBtn.addEventListener("click", openResetConfirmModal);
+            dom.closeResetConfirmBtn.addEventListener("click", closeResetConfirmModal);
+            dom.cancelResetBtn.addEventListener("click", closeResetConfirmModal);
+            dom.confirmResetBtn.addEventListener("click", () => {
+                devReset();
+                showScreen("home");
+                closeResetConfirmModal();
+            });
+            dom.resetConfirmModal.addEventListener("click", (event) => {
+                if (event.target === dom.resetConfirmModal) {
+                    closeResetConfirmModal();
+                }
+            });
+            document.addEventListener("fullscreenchange", updateFullscreenButton);
+            document.addEventListener("keydown", handleKeyShortcuts);
+        }
+
+        function renderInstructions() {
+            const intro = document.createElement("p");
+            intro.textContent = "Here is how this simulation works:";
+            const list = document.createElement("ul");
+
+            SIM_CONFIG.instructions.forEach((item) => {
+                const li = document.createElement("li");
+                li.textContent = item;
+                list.appendChild(li);
+            });
+
+            dom.instructionsBody.replaceChildren(intro, list);
+        }
+
+        function openInstructionsModal() {
+            dom.instructionsModal.classList.add("show");
+            try { renderVolumeSliders(); } catch (err) { /* audio section removed */ }
+        }
+
+        function closeInstructionsModal() {
+            dom.instructionsModal.classList.remove("show");
+        }
+
+        function openResetConfirmModal() {
+            dom.resetConfirmModal.classList.add("show");
+        }
+
+        function closeResetConfirmModal() {
+            dom.resetConfirmModal.classList.remove("show");
+        }
+
+        function showScreen(screenName) {
+            state.currentScreen = screenName;
+            dom.homeScreen.classList.toggle("active", screenName === "home");
+            dom.simScreen.classList.toggle("active", screenName === "sim");
+            window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+        }
+
+        function toggleTheme() {
+            state.theme = state.theme === "dark" ? "light" : "dark";
+            dom.html.setAttribute("data-theme", state.theme);
+            updateThemeToggleLabel();
+            storageSet(SIM_CONFIG.simId + "-theme", state.theme);
+        }
+
+        function loadTheme() {
+            const saved = storageGet(SIM_CONFIG.simId + "-theme");
+            if (saved === "light" || saved === "dark") {
+                state.theme = saved;
+            } else {
+                const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+                state.theme = prefersLight ? "light" : "dark";
+            }
+            dom.html.setAttribute("data-theme", state.theme);
+            updateThemeToggleLabel();
+        }
+
+        function updateThemeToggleLabel() {
+            const switchToLight = state.theme === "dark";
+            dom.themeToggleBtn.textContent = switchToLight ? "☀️ Light Mode" : "🌙 Dark Mode";
+            dom.themeToggleBtn.setAttribute("aria-label", switchToLight ? "Switch to light mode" : "Switch to dark mode");
+        }
+
+        async function toggleFullscreen() {
+            try {
+                if (!document.fullscreenElement) {
+                    await document.documentElement.requestFullscreen();
+                } else {
+                    await document.exitFullscreen();
+                }
+            } catch (error) {
+                console.error("Fullscreen is not available in this browser right now.", error);
+            }
+        }
+
+        const FS_ENTER_HTML = '<svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg> Full Screen';
+        const FS_EXIT_HTML = '<svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg> Exit Full Screen';
+
+        function updateFullscreenButton() {
+            dom.fullscreenBtn.innerHTML = document.fullscreenElement ? FS_EXIT_HTML : FS_ENTER_HTML;
+        }
+
+        function handleKeyShortcuts(event) {
+            if (event.key === "Escape") {
+                closeInstructionsModal();
+                closeResetConfirmModal();
+            }
+        }
+
+        function escapeHtml(value) {
+            return String(value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/\"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function storageGet(key) {
+            try { return sessionStorage.getItem(key); } catch (err) { return null; }
+        }
+        function storageSet(key, value) {
+            try { sessionStorage.setItem(key, value); } catch (err) { /* storage unavailable (e.g. sandboxed iframe) */ }
+        }
+
+        /* ============================================================
+           DEV-EDIT: SIM LOGIC
+           devInit() runs when the student clicks Start.
+           devReset() runs when the student confirms Reset — clear your
+           simulation state here.
+           Add your functions below this banner.
+           Search "DEV-EDIT" to find every place you need to change.
+           ============================================================ */
+
+        /* --- THE PARTICLE BOX SIMULATOR ---
+           A glass box of 60 particles (canvas). The Heat/Energy slider
+           drives three behaviours from the same particles:
+             solid  — spring back to neat grid homes, tiny vibration
+             liquid — gravity + collisions, settling and sliding at the bottom
+             gas    — sustained fast motion, wall/lid bounces filling the box
+           Compress Box lowers the heavy lid, but only in the gas phase. */
+
+        const PB_W = 760, PB_H = 480;                 // logical canvas size (drawn at 2x)
+        const PB_BOX = { x: 36, y: 34, w: 688, h: 404 };
+        const PB_LEFT = PB_BOX.x + 12;                // inner walls
+        const PB_RIGHT = PB_BOX.x + PB_BOX.w - 12;
+        const PB_FLOOR = PB_BOX.y + PB_BOX.h - 10;    // floor surface (428)
+        const PB_LID_REST = 66;                       // lid underside (y) when open
+        const PB_LID_DOWN = 262;                      // lid underside (y) when compressed
+        const PB_LID_THICK = 26;
+        const PB_COLS = 12, PB_ROWS = 5, PB_SPACING = 29; // solid grid: 60 particles
+        const pbReducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+        const PB_INFO = {
+            solid: {
+                pill: "🧊 Solid · Cold", tempLabel: "Cold", name: "Solid",
+                arrangement: "Neat, regular grid — particles are touching and locked in place.",
+                movement: "Vibrate slightly where they are. They have the least energy.",
+                fills: "Keeps its own shape and volume — the block stays a block.",
+                examples: ["🧊 Ice cubes", "🪨 Rocks", "🔩 Metal spoons", "🧱 Bricks"],
+                why: "Particles in a solid only jiggle on the spot — they can't slide past each other, so a solid holds its shape.",
+                canvas: "Glass box of particles forming a neat grid. The particles vibrate slightly in place, like a solid."
+            },
+            liquid: {
+                pill: "💧 Liquid · Warm", tempLabel: "Warm", name: "Liquid",
+                arrangement: "Close together, but in a messy, random arrangement.",
+                movement: "Slide and roll over each other — moving faster than in a solid.",
+                fills: "Drops to the bottom of the box. Same volume, but takes the shape of its container.",
+                examples: ["💧 Water in a cup", "🧃 Juice", "🌊 The sea", "🫒 Olive oil"],
+                why: "Liquid particles have more energy. They are still close together, but now they can slide over each other and flow.",
+                canvas: "Glass box of particles settled at the bottom, sliding over each other, like a liquid."
+            },
+            gas: {
+                pill: "💨 Gas · Hot", tempLabel: "Hot", name: "Gas",
+                arrangement: "Far apart, spread out randomly through the whole box.",
+                movement: "Fly fast in all directions and bounce off the walls and lid.",
+                fills: "Expands to fill the whole container — both shape and volume change.",
+                examples: ["🎈 Air in a balloon", "💨 Steam (water vapour)", "🫧 Bubbles", "🌬️ The air around you"],
+                why: "Gas particles have lots of energy and lots of empty space between them, so they rush out to fill every corner.",
+                canvas: "Glass box of particles flying rapidly around the whole box, bouncing off the walls, like a gas."
+            }
+        };
+
+        const pb = {
+            bound: false,
+            particles: [],
+            heatTarget: 10,
+            heatSmooth: 10,
+            stateKey: "solid",
+            appliedKey: "",
+            compressed: false,
+            lidUnder: PB_LID_REST,
+            paused: false,
+            rafId: null,
+            lastTs: 0,
+            visited: { solid: false, liquid: false, gas: false, compressed: false },
+            celebrated: false,
+            els: {}
+        };
+
+        function pbStateForHeat(h) { return h <= 33 ? "solid" : (h <= 66 ? "liquid" : "gas"); }
+        function pbClamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+        function pbLerp(a, b, t) { return a + (b - a) * t; }
+        function pbSnd(name) { try { if (typeof playSound === "function") playSound(name); } catch (err) { /* sound is optional */ } }
+
+        function pbGridHomes() {
+            const homes = [];
+            const r = 13;
+            for (let row = 0; row < PB_ROWS; row++) {
+                for (let col = 0; col < PB_COLS; col++) {
+                    homes.push({
+                        x: PB_W / 2 + (col - (PB_COLS - 1) / 2) * PB_SPACING,
+                        y: (PB_FLOOR - r) - (PB_ROWS - 1 - row) * PB_SPACING
+                    });
+                }
+            }
+            return homes;
+        }
+
+        function pbMakeParticles() {
+            const homes = pbGridHomes();
+            pb.particles = homes.map((home, i) => ({
+                x: home.x, y: home.y, px: home.x, py: home.y,
+                vx: 0, vy: 0,
+                home: home,
+                r: 12.4 + ((i * 37) % 5) * 0.45,             // slight size variety
+                hue: 202 + ((i * 13) % 17) - 8,              // same substance, tiny shade variety
+                phase: (i * 1.37) % (Math.PI * 2),
+                gasSpeed: 2.7 + ((i * 29) % 10) * 0.26       // 2.7–5.0 px/frame
+            }));
+        }
+
+        function pbRandomVelocity(p, speed) {
+            const a = Math.random() * Math.PI * 2;
+            p.vx = Math.cos(a) * speed;
+            p.vy = Math.sin(a) * speed;
+        }
+
+        /* Giving particles a gentle push when the state changes makes the
+           melt / freeze / vaporise transitions flow instead of teleporting. */
+        function pbEnterState(next) {
+            if (next === "liquid") {
+                pb.particles.forEach((p) => {
+                    p.vx += (Math.random() - 0.5) * 1.7;
+                    p.vy += Math.random() * 0.6;
+                });
+            } else if (next === "gas") {
+                pb.particles.forEach((p) => {
+                    const sp = Math.hypot(p.vx, p.vy);
+                    if (sp < p.gasSpeed * 0.8) pbRandomVelocity(p, p.gasSpeed * (0.7 + Math.random() * 0.5));
+                    else { p.vx *= 1.25; p.vy *= 1.25; }
+                });
+            } else if (next === "solid") {
+                pb.particles.forEach((p) => { p.vx *= 0.35; p.vy *= 0.35; });
+            }
+        }
+
+        function pbDefaultNote() {
+            const key = pb.stateKey;
+            if (pb.compressed) {
+                pb.els.note.innerHTML = "<strong>Compressed!</strong> Same particles forced into a smaller space — look how close they are now. Press <strong>Release Lid</strong> to let the gas expand again.";
+            } else if (key === "gas") {
+                pb.els.note.innerHTML = "<strong>Now press Compress Box!</strong> A gas has lots of empty space between its particles, so the heavy lid can push them closer together.";
+            } else if (key === "liquid") {
+                pb.els.note.innerHTML = "<strong>Try the Compress Box button!</strong> A liquid's particles are already close together (they just slide), so the lid won't move. Heat it to a gas first.";
+            } else {
+                pb.els.note.innerHTML = "<strong>Try the Compress Box button!</strong> A solid's particles are already touching in a grid, so the heavy lid can't squash them any closer.";
+            }
+        }
+
+        function pbMarkMission(name) {
+            if (pb.visited[name]) return;
+            pb.visited[name] = true;
+            const li = pb.els.missions.querySelector('[data-mission="' + name + '"]');
+            if (li) {
+                li.classList.add("done");
+                const box = li.querySelector(".pb-mission-box");
+                if (box) box.textContent = "✓";
+            }
+            const all = pb.visited.solid && pb.visited.liquid && pb.visited.gas && pb.visited.compressed;
+            if (all && !pb.celebrated) {
+                pb.celebrated = true;
+                pb.els.complete.classList.add("show");
+                pbSnd("complete");
+            }
+        }
+
+        function pbSetCompressed(on, opts) {
+            opts = opts || {};
+            pb.compressed = on;
+            pb.els.compressBtn.textContent = on ? "↥ Release Lid" : "🗜️ Compress Box";
+            pb.els.lidBadge.textContent = on ? "🗜️ Lid down — compressed!" : "Lid open";
+            if (on) {
+                pbMarkMission("compressed");
+                if (!opts.silent) pbSnd("click");
+            }
+        }
+
+        function pbToggleCompress() {
+            if (pb.compressed) {
+                pbSetCompressed(false);
+                pbSnd("click");
+                pbDefaultNote();
+                return;
+            }
+            if (pb.stateKey !== "gas") {
+                // Spec: in a solid or liquid the lid does not move.
+                pb.els.compressBtn.classList.remove("shake");
+                void pb.els.compressBtn.offsetWidth; // restart CSS animation
+                pb.els.compressBtn.classList.add("shake");
+                pbSnd("wrong");
+                pb.els.note.innerHTML = "<strong>The lid didn't move!</strong> In a " + pb.stateKey +
+                    ", the particles are already close together, so they resist being squashed. " +
+                    "Slide to <strong>Hot</strong> to make a gas, then try again.";
+                return;
+            }
+            pbSetCompressed(true);
+            pbDefaultNote();
+        }
+
+        function pbRefreshStateUI(force) {
+            const key = pb.stateKey;
+            const info = PB_INFO[key];
+            const heat = Math.round(pb.heatTarget);
+            const changed = force || pb.appliedKey !== key;
+
+            pb.els.pill.dataset.state = key;
+            pb.els.pill.textContent = info.pill;
+            pb.els.energy.textContent = "— " + heat + "% energy";
+            pb.els.slider.setAttribute("aria-valuetext", info.tempLabel + ", " + info.name);
+            pb.els.canvas.setAttribute("aria-label", info.canvas +
+                (pb.compressed ? " The box is compressed, so the particles are forced closer together." : ""));
+
+            pb.els.presets.forEach((btn) => {
+                btn.setAttribute("aria-pressed", pbStateForHeat(Number(btn.dataset.pbHeat)) === key ? "true" : "false");
+            });
+
+            pb.els.compare.querySelectorAll("[data-col]").forEach((cell) => {
+                cell.classList.toggle("pb-col-active", cell.dataset.col === key);
+            });
+
+            if (changed) {
+                pb.els.factArrangement.textContent = info.arrangement;
+                pb.els.factMovement.textContent = info.movement;
+                pb.els.factFills.textContent = info.fills;
+                pb.els.exampleWhy.textContent = info.why;
+                pb.els.examples.replaceChildren();
+                info.examples.forEach((label) => {
+                    const chip = document.createElement("span");
+                    chip.className = "pb-example-chip";
+                    chip.textContent = label;
+                    pb.els.examples.appendChild(chip);
+                });
+                pb.appliedKey = key;
+            }
+            pbMarkMission(key);
+        }
+
+        function pbOnHeat() {
+            const previous = pb.stateKey;
+            pb.heatTarget = Number(pb.els.slider.value);
+            const next = pbStateForHeat(pb.heatTarget);
+            pb.stateKey = next;
+
+            if (next !== previous) pbEnterState(next);
+
+            let cooledOutOfGas = false;
+            if (pb.compressed && next !== "gas") {
+                pbSetCompressed(false, { silent: true });
+                cooledOutOfGas = true;
+            }
+            pbRefreshStateUI(false);
+            if (cooledOutOfGas) {
+                pb.els.note.innerHTML = "<strong>You cooled the gas, so the lid lifted back up.</strong> Compression only works while the particles are a gas — heat them up again and squeeze!";
+            } else if (next !== previous) {
+                pbDefaultNote();
+            }
+        }
+
+        /* ---------------- physics ---------------- */
+
+        function pbStepPhysics(s) {
+            const key = pb.stateKey;
+            const heat = pb.heatSmooth;
+            pb.heatSmooth += (pb.heatTarget - pb.heatSmooth) * Math.min(1, 0.07 * s);
+            const lidTarget = pb.compressed ? PB_LID_DOWN : PB_LID_REST;
+            pb.lidUnder += (lidTarget - pb.lidUnder) * Math.min(1, 0.06 * s);
+
+            const speedScale = pbReducedMotion ? 0.55 : 1;
+            const dampSolid = Math.pow(0.86, s);
+            const dampLiquid = Math.pow(0.985, s);
+            const liquidWarmth = 0.5 + heat / 100; // hotter liquid slides more
+
+            pb.particles.forEach((p) => {
+                p.px = p.x; p.py = p.y;
+
+                if (key === "solid") {
+                    p.vx = (p.vx + (p.home.x - p.x) * 0.05 * s) * dampSolid;
+                    p.vy = (p.vy + (p.home.y - p.y) * 0.05 * s) * dampSolid;
+                } else if (key === "liquid") {
+                    p.vy += 0.22 * s; // gravity settles particles at the bottom
+                    p.vx += (Math.random() - 0.5) * 0.17 * s * liquidWarmth;
+                    p.vy += (Math.random() - 0.5) * 0.06 * s;
+                    p.vx *= dampLiquid; p.vy *= dampLiquid;
+                    const sp = Math.hypot(p.vx, p.vy);
+                    const cap = 2.3 * speedScale * (0.6 + heat / 130);
+                    if (sp > cap && sp > 0) { p.vx = p.vx / sp * cap; p.vy = p.vy / sp * cap; }
+                } else { // gas: keep each particle near its own fast cruising speed
+                    const heatFactor = 0.78 + 0.4 * pbClamp((heat - 67) / 33, 0, 1);
+                    const target = p.gasSpeed * heatFactor * speedScale;
+                    const sp = Math.hypot(p.vx, p.vy);
+                    if (sp < 0.05) {
+                        pbRandomVelocity(p, target);
+                    } else if (sp < target) {
+                        p.vx += (p.vx / sp) * 0.14 * s;
+                        p.vy += (p.vy / sp) * 0.14 * s;
+                    } else if (sp > target * 1.5) {
+                        const k = Math.pow(0.97, s);
+                        p.vx *= k; p.vy *= k;
+                    }
+                    p.vx += (Math.random() - 0.5) * 0.02 * s;
+                    p.vy += (Math.random() - 0.5) * 0.02 * s;
+                }
+
+                p.x += p.vx * s;
+                p.y += p.vy * s;
+
+                // Walls, floor and the underside of the lid.
+                const floorRest = key === "gas" ? 1 : (key === "liquid" ? 0.18 : 0.3);
+                const wallRest = key === "solid" ? 0.3 : 1;
+                if (p.x < PB_LEFT + p.r) { p.x = PB_LEFT + p.r; p.vx = Math.abs(p.vx) * wallRest; }
+                if (p.x > PB_RIGHT - p.r) { p.x = PB_RIGHT - p.r; p.vx = -Math.abs(p.vx) * wallRest; }
+                if (p.y > PB_FLOOR - p.r) {
+                    p.y = PB_FLOOR - p.r;
+                    p.vy = -Math.abs(p.vy) * floorRest;
+                    if (key === "liquid") p.vx *= 0.94; // floor friction, still slides
+                }
+                if (p.y - p.r < pb.lidUnder) {
+                    p.y = pb.lidUnder + p.r;
+                    if (p.vy < 0) p.vy = -p.vy * (key === "gas" ? 1 : 0.3);
+                }
+            });
+
+            // Particle–particle collisions (60 particles → cheap enough).
+            const restitution = key === "gas" ? 0.95 : (key === "liquid" ? 0.35 : 0);
+            for (let i = 0; i < pb.particles.length; i++) {
+                const a = pb.particles[i];
+                for (let j = i + 1; j < pb.particles.length; j++) {
+                    const b = pb.particles[j];
+                    const dx = b.x - a.x, dy = b.y - a.y;
+                    const minDist = a.r + b.r;
+                    const d2 = dx * dx + dy * dy;
+                    if (d2 >= minDist * minDist || d2 < 0.0001) continue;
+                    const d = Math.sqrt(d2);
+                    const nx = dx / d, ny = dy / d;
+                    const overlap = (minDist - d) / 2;
+                    a.x -= nx * overlap; a.y -= ny * overlap;
+                    b.x += nx * overlap; b.y += ny * overlap;
+                    const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+                    const along = rvx * nx + rvy * ny;
+                    if (along < 0) {
+                        const impulse = -(1 + restitution) * along / 2;
+                        a.vx -= impulse * nx; a.vy -= impulse * ny;
+                        b.vx += impulse * nx; b.vy += impulse * ny;
+                    }
+                }
+            }
+
+            // Collision separation can nudge a particle into a wall/lid for a
+            // frame — clamp positions back inside the box.
+            pb.particles.forEach((p) => {
+                p.x = pbClamp(p.x, PB_LEFT + p.r, PB_RIGHT - p.r);
+                p.y = pbClamp(p.y, pb.lidUnder + p.r, PB_FLOOR - p.r);
+            });
+        }
+
+        /* ---------------- drawing ---------------- */
+
+        function pbLerpCol(c1, c2, t) { return [0, 1, 2].map((i) => Math.round(pbLerp(c1[i], c2[i], t))); }
+        function pbHeatColours(h) {
+            const coldTop = [219, 234, 254], coldBot = [239, 246, 255];
+            const warmTop = [207, 250, 254], warmBot = [236, 253, 245];
+            const hotTop = [255, 237, 213], hotBot = [255, 228, 230];
+            if (h <= 50) {
+                const t = h / 50;
+                return { top: pbLerpCol(coldTop, warmTop, t), bot: pbLerpCol(coldBot, warmBot, t) };
+            }
+            const t = (h - 50) / 50;
+            return { top: pbLerpCol(warmTop, hotTop, t), bot: pbLerpCol(warmBot, hotBot, t) };
+        }
+        function pbRgb(c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
+        function pbRoundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        function pbDraw(ts) {
+            const ctx = pb.els.ctx;
+            if (!ctx) return;
+            ctx.setTransform(2, 0, 0, 2, 0, 0);
+            ctx.clearRect(0, 0, PB_W, PB_H);
+
+            // Background tints with heat: blue (cold) → teal (warm) → peach (hot).
+            const cols = pbHeatColours(pb.heatSmooth);
+            const bg = ctx.createLinearGradient(0, 0, 0, PB_H);
+            bg.addColorStop(0, pbRgb(cols.top, 1));
+            bg.addColorStop(1, pbRgb(cols.bot, 1));
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, PB_W, PB_H);
+
+            // Glass box body.
+            pbRoundRect(ctx, PB_BOX.x, PB_BOX.y, PB_BOX.w, PB_BOX.h, 14);
+            ctx.fillStyle = "rgba(255,255,255,0.28)";
+            ctx.fill();
+
+            // Motion trails for fast gas particles.
+            if (pb.stateKey === "gas") {
+                ctx.strokeStyle = "rgba(37,99,235,0.20)";
+                ctx.lineWidth = 3;
+                ctx.lineCap = "round";
+                pb.particles.forEach((p) => {
+                    if (Math.hypot(p.vx, p.vy) > 2.4) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.px, p.py);
+                        ctx.lineTo(p.x, p.y);
+                        ctx.stroke();
+                    }
+                });
+            }
+
+            // Particles.
+            const vibAmp = pb.stateKey === "solid" && !pbReducedMotion ? 0.7 + pb.heatSmooth * 0.045 : 0;
+            pb.particles.forEach((p) => {
+                let x = p.x, y = p.y;
+                if (vibAmp > 0) {
+                    x += Math.sin(ts * 0.012 + p.phase) * vibAmp;
+                    y += Math.cos(ts * 0.0105 + p.phase * 1.7) * vibAmp * 0.8;
+                }
+                const g = ctx.createRadialGradient(x - p.r * 0.35, y - p.r * 0.4, p.r * 0.15, x, y, p.r);
+                g.addColorStop(0, "hsl(" + p.hue + ",90%,82%)");
+                g.addColorStop(0.55, "hsl(" + p.hue + ",85%,60%)");
+                g.addColorStop(1, "hsl(" + p.hue + ",82%,42%)");
+                ctx.beginPath();
+                ctx.arc(x, y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = g;
+                ctx.fill();
+                ctx.strokeStyle = "hsla(" + p.hue + ",80%,32%,0.55)";
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(x - p.r * 0.34, y - p.r * 0.38, Math.max(1.6, p.r * 0.18), 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(255,255,255,0.85)";
+                ctx.fill();
+            });
+
+            // Floor slab + stand.
+            ctx.fillStyle = "#64748b";
+            ctx.fillRect(PB_LEFT - 6, PB_FLOOR, (PB_RIGHT - PB_LEFT) + 12, 10);
+            ctx.beginPath();
+            ctx.ellipse(PB_W / 2, PB_BOX.y + PB_BOX.h + 18, PB_BOX.w / 2 + 24, 10, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(15,23,42,0.18)";
+            ctx.fill();
+            pbRoundRect(ctx, PB_BOX.x - 14, PB_BOX.y + PB_BOX.h + 8, PB_BOX.w + 28, 14, 6);
+            ctx.fillStyle = "#334155";
+            ctx.fill();
+
+            // Glass shine (drawn before the lid so the lid always sits on top of it).
+            ctx.beginPath();
+            ctx.moveTo(PB_BOX.x + 34, PB_BOX.y + PB_BOX.h - 30);
+            ctx.lineTo(PB_BOX.x + 150, PB_BOX.y + 18);
+            ctx.lineTo(PB_BOX.x + 210, PB_BOX.y + 18);
+            ctx.lineTo(PB_BOX.x + 94, PB_BOX.y + PB_BOX.h - 30);
+            ctx.closePath();
+            ctx.fillStyle = "rgba(255,255,255,0.10)";
+            ctx.fill();
+
+            // Heavy lid that slides down when the box is compressed.
+            const lidX = PB_BOX.x + 4, lidW = PB_BOX.w - 8;
+            const lidTop = pb.lidUnder - PB_LID_THICK;
+            ctx.save();
+            pbRoundRect(ctx, lidX, lidTop, lidW, PB_LID_THICK, 6);
+            ctx.clip();
+            const lidGrad = ctx.createLinearGradient(0, lidTop, 0, pb.lidUnder);
+            lidGrad.addColorStop(0, "#64748b");
+            lidGrad.addColorStop(1, "#1e293b");
+            ctx.fillStyle = lidGrad;
+            ctx.fillRect(lidX, lidTop, lidW, PB_LID_THICK);
+            ctx.strokeStyle = "rgba(251,191,36,0.55)";
+            ctx.lineWidth = 4;
+            for (let sx = lidX - 10; sx < lidX + lidW + 10; sx += 26) {
+                ctx.beginPath();
+                ctx.moveTo(sx, pb.lidUnder);
+                ctx.lineTo(sx + 8, pb.lidUnder - 6);
+                ctx.stroke();
+            }
+            ctx.restore();
+            pbRoundRect(ctx, lidX, lidTop, lidW, PB_LID_THICK, 6);
+            ctx.strokeStyle = "rgba(15,23,42,0.7)";
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            ctx.fillStyle = "rgba(255,255,255,0.92)";
+            ctx.font = "800 11px Arial, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("H E A V Y   L I D", PB_W / 2, lidTop + 15);
+            // Lid handle.
+            ctx.fillStyle = "#334155";
+            ctx.fillRect(PB_W / 2 - 34, lidTop - 9, 10, 10);
+            ctx.fillRect(PB_W / 2 + 24, lidTop - 9, 10, 10);
+            pbRoundRect(ctx, PB_W / 2 - 56, lidTop - 18, 112, 12, 6);
+            ctx.fillStyle = "#475569";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(15,23,42,0.6)";
+            ctx.stroke();
+
+            // Glass front outline (on top of everything).
+            pbRoundRect(ctx, PB_BOX.x, PB_BOX.y, PB_BOX.w, PB_BOX.h, 14);
+            ctx.strokeStyle = "rgba(71,85,105,0.65)";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+
+        /* ---------------- loop & lifecycle ---------------- */
+
+        function pbLoop(ts) {
+            pb.rafId = requestAnimationFrame(pbLoop);
+            const dt = pb.lastTs ? ts - pb.lastTs : 16.7;
+            pb.lastTs = ts;
+            if (!pb.paused) {
+                const s = pbClamp(dt / 16.7, 0.25, 2.5);
+                pbStepPhysics(s);
+            }
+            pbDraw(ts);
+        }
+
+        function pbStartLoop() {
+            if (pb.rafId !== null) return;
+            pb.lastTs = 0;
+            pb.rafId = requestAnimationFrame(pbLoop);
+        }
+
+        function pbStopLoop() {
+            if (pb.rafId !== null) cancelAnimationFrame(pb.rafId);
+            pb.rafId = null;
+            pb.lastTs = 0;
+        }
+
+        function pbResetSim() {
+            pbMakeParticles();
+            pb.heatTarget = 10;
+            pb.heatSmooth = 10;
+            pb.stateKey = "solid";
+            pb.appliedKey = "";
+            pb.paused = false;
+            pb.lidUnder = PB_LID_REST;
+            pb.visited = { solid: false, liquid: false, gas: false, compressed: false };
+            pb.celebrated = false;
+            if (pb.els.slider) pb.els.slider.value = "10";
+            if (pb.els.pauseBtn) {
+                pb.els.pauseBtn.textContent = "⏸️ Pause particles";
+                pb.els.pauseBtn.setAttribute("aria-pressed", "false");
+            }
+            if (pb.els.complete) pb.els.complete.classList.remove("show");
+            if (pb.els.missions) {
+                pb.els.missions.querySelectorAll("li").forEach((li) => {
+                    li.classList.remove("done");
+                    const box = li.querySelector(".pb-mission-box");
+                    if (box) box.textContent = "";
+                });
+            }
+            pbSetCompressed(false, { silent: true });
+            pbRefreshStateUI(true);
+            if (pb.els.note) pbDefaultNote();
+        }
+
+        function pbBind() {
+            if (pb.bound) return;
+            pb.bound = true;
+            pb.els = {
+                canvas: document.getElementById("pbCanvas"),
+                pill: document.getElementById("pbStatePill"),
+                lidBadge: document.getElementById("pbLidBadge"),
+                slider: document.getElementById("pbHeat"),
+                energy: document.getElementById("pbEnergyLabel"),
+                compressBtn: document.getElementById("pbCompressBtn"),
+                pauseBtn: document.getElementById("pbPauseBtn"),
+                note: document.getElementById("pbNote"),
+                factArrangement: document.getElementById("pbFactArrangement"),
+                factMovement: document.getElementById("pbFactMovement"),
+                factFills: document.getElementById("pbFactFills"),
+                examples: document.getElementById("pbExamples"),
+                exampleWhy: document.getElementById("pbExampleWhy"),
+                missions: document.getElementById("pbMissions"),
+                complete: document.getElementById("pbComplete"),
+                compare: document.getElementById("pbCompareTable"),
+                presets: Array.prototype.slice.call(document.querySelectorAll("[data-pb-heat]"))
+            };
+            pb.els.ctx = pb.els.canvas ? pb.els.canvas.getContext("2d") : null;
+
+            pb.els.slider.addEventListener("input", pbOnHeat);
+            pb.els.presets.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    pb.els.slider.value = btn.dataset.pbHeat;
+                    pbSnd("click");
+                    pbOnHeat();
+                });
+            });
+            pb.els.compressBtn.addEventListener("click", pbToggleCompress);
+            pb.els.pauseBtn.addEventListener("click", () => {
+                pb.paused = !pb.paused;
+                pb.els.pauseBtn.textContent = pb.paused ? "▶️ Resume particles" : "⏸️ Pause particles";
+                pb.els.pauseBtn.setAttribute("aria-pressed", pb.paused ? "true" : "false");
+                pbSnd("click");
+            });
+        }
+
+        function devInit() {
+            pbBind();
+            pbResetSim();
+            pbStartLoop();
+        }
+
+        function devReset() {
+            pbStopLoop();
+            if (pb.els.slider) pbResetSim(); // restore Cold/Solid; loop restarts on next Start
+        }
+    </script>
+</body>
+
+</html>
