@@ -728,7 +728,7 @@
                     </div>
 
                     <div class="pb-stage-wrap">
-                        <canvas id="pbCanvas" width="1520" height="800" role="img"
+                        <canvas id="pbCanvas" width="1120" height="720" role="img"
                             aria-label="Glass box of particles. In the Solid state they sit in a neat grid and vibrate slightly."></canvas>
                         <div class="pb-lid-badge" id="pbLidBadge">Lid open</div>
                     </div>
@@ -1348,22 +1348,25 @@
            ============================================================ */
 
         /* --- THE PARTICLE BOX SIMULATOR ---
-           A glass box of 60 particles (canvas). The Heat/Energy slider
-           drives three behaviours from the same particles:
+           A glass box of 84 particles (canvas). The box is sized so the
+           solid grid and the liquid pile both fill it almost to the lid
+           (blocking it), while the same particles still fly as a gas.
+           The Heat/Energy slider drives three behaviours:
              solid  — spring back to neat grid homes, tiny vibration
              liquid — gravity + collisions, settling and sliding at the bottom
              gas    — sustained fast motion, wall/lid bounces filling the box
            Compress Box lowers the heavy lid, but only in the gas phase. */
 
-        const PB_W = 760, PB_H = 400;                 // logical canvas size (drawn at 2x)
-        const PB_BOX = { x: 36, y: 34, w: 688, h: 324 };
-        const PB_LEFT = PB_BOX.x + 12;                // inner walls
-        const PB_RIGHT = PB_BOX.x + PB_BOX.w - 12;
-        const PB_FLOOR = PB_BOX.y + PB_BOX.h - 10;    // floor surface (348)
-        const PB_LID_REST = 66;                       // lid underside (y) when open
-        const PB_LID_DOWN = 222;                      // lid underside (y) when compressed
+        const PB_W = 560, PB_H = 360;                 // logical canvas size (drawn at 2x)
+        const PB_BOX = { x: 65, y: 30, w: 430, h: 250 };
+        const PB_LEFT = PB_BOX.x + 12;                // inner walls (77)
+        const PB_RIGHT = PB_BOX.x + PB_BOX.w - 12;    // (483)
+        const PB_FLOOR = PB_BOX.y + PB_BOX.h - 10;    // floor surface (270)
+        const PB_LID_REST = 60;                       // lid underside (y) when open
+        const PB_LID_DOWN = 150;                      // lid underside (y) when compressed
         const PB_LID_THICK = 26;
-        const PB_COLS = 10, PB_ROWS = 6, PB_SPACING = 31; // solid grid: 60 particles
+        const PB_COLS = 12, PB_ROWS = 7;               // solid grid: 84 particles
+        const PB_SPACING_X = 31, PB_SPACING_Y = 27;    // grid fills the box lid-to-floor
         const pbReducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
         const PB_INFO = {
@@ -1420,28 +1423,56 @@
 
         function pbGridHomes() {
             const homes = [];
-            // Centre the grid in the box, nudged up towards the lid: in the
-            // smaller container the top rows now sit just below the lid, and
-            // melting particles visibly drop from there to the floor.
-            const centreY = (PB_LID_REST + PB_FLOOR) / 2 - 24;
+            // Neat grid sitting on the floor and filling the box up to just
+            // below the lid, so the solid blocks the lid from coming down.
+            const r = 11.5;
             for (let row = 0; row < PB_ROWS; row++) {
                 for (let col = 0; col < PB_COLS; col++) {
                     homes.push({
-                        x: PB_W / 2 + (col - (PB_COLS - 1) / 2) * PB_SPACING,
-                        y: centreY + (row - (PB_ROWS - 1) / 2) * PB_SPACING
+                        x: PB_W / 2 + (col - (PB_COLS - 1) / 2) * PB_SPACING_X,
+                        y: (PB_FLOOR - r) - (PB_ROWS - 1 - row) * PB_SPACING_Y
                     });
                 }
             }
             return homes;
         }
 
+        /* Liquid pile positions: disordered slots (jittered, domed top)
+           filling the box from the floor almost up to the lid, so the
+           liquid blocks the lid just like the solid does. Particles are
+           softly attracted to these slots and slide/jitter around them. */
+        function pbLiquidHomes() {
+            const slots = [];
+            const rowCounts = [16, 15, 14, 13, 11, 9, 6]; // bottom → top, 84 slots
+            const innerW = PB_RIGHT - PB_LEFT;
+            rowCounts.forEach((count, row) => {
+                const y = (PB_FLOOR - 11.5) - row * 27;
+                // Upper rows plateau at 62% width so the pile top sits in a
+                // broad layer just below the lid, blocking it across the middle.
+                const spread = innerW * Math.max(count / 16, 0.62) * 0.92;
+                for (let col = 0; col < count; col++) {
+                    const t = count === 1 ? 0 : col / (count - 1) - 0.5;
+                    const jitter = (((row * 7 + col * 13) % 7) - 3) * 1.5;
+                    slots.push({ x: PB_W / 2 + t * spread + jitter, y: y });
+                }
+            });
+            // Shuffle so particles settle into whichever slot physics brings them to.
+            for (let i = slots.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = slots[i]; slots[i] = slots[j]; slots[j] = tmp;
+            }
+            return slots;
+        }
+
         function pbMakeParticles() {
             const homes = pbGridHomes();
+            const liquidHomes = pbLiquidHomes();
             pb.particles = homes.map((home, i) => ({
                 x: home.x, y: home.y, px: home.x, py: home.y,
                 vx: 0, vy: 0,
                 home: home,
-                r: 12.4 + ((i * 37) % 5) * 0.45,             // slight size variety
+                liquidHome: liquidHomes[i] || home,
+                r: 10.6 + ((i * 37) % 5) * 0.45,             // slight size variety (10.6–12.4)
                 hue: 202 + ((i * 13) % 17) - 8,              // same substance, tiny shade variety
                 phase: (i * 1.37) % (Math.PI * 2),
                 gasSpeed: 2.7 + ((i * 29) % 10) * 0.26       // 2.7–5.0 px/frame
@@ -1617,6 +1648,10 @@
                     p.vy = (p.vy + (p.home.y - p.y) * 0.05 * s) * dampSolid;
                 } else if (key === "liquid") {
                     p.vy += 0.22 * s; // gravity settles particles at the bottom
+                    // Soft attraction to its pile slot keeps the liquid
+                    // filled almost to the lid while it slides around it.
+                    p.vx += (p.liquidHome.x - p.x) * 0.028 * s;
+                    p.vy += (p.liquidHome.y - p.y) * 0.028 * s;
                     p.vx += (Math.random() - 0.5) * 0.17 * s * liquidWarmth;
                     p.vy += (Math.random() - 0.5) * 0.06 * s;
                     p.vx *= dampLiquid; p.vy *= dampLiquid;
