@@ -497,7 +497,13 @@
         .pb-state-pill[data-state="solid"] { background: color-mix(in srgb, var(--accent) 20%, var(--surface)); }
         .pb-state-pill[data-state="liquid"] { background: color-mix(in srgb, var(--success) 20%, var(--surface)); }
         .pb-state-pill[data-state="gas"] { background: color-mix(in srgb, var(--danger) 18%, var(--surface)); }
-        .pb-stage-wrap { position: relative; }
+        .pb-stage-wrap {
+            position: relative;
+            /* Cap the displayed box size so the pb-head stays on screen
+               while the Heat/Energy slider below it is being used. */
+            max-width: 680px;
+            margin: 0 auto;
+        }
         #pbCanvas {
             display: block;
             width: 100%;
@@ -722,7 +728,7 @@
                     </div>
 
                     <div class="pb-stage-wrap">
-                        <canvas id="pbCanvas" width="1520" height="960" role="img"
+                        <canvas id="pbCanvas" width="1520" height="800" role="img"
                             aria-label="Glass box of particles. In the Solid state they sit in a neat grid and vibrate slightly."></canvas>
                         <div class="pb-lid-badge" id="pbLidBadge">Lid open</div>
                     </div>
@@ -1349,15 +1355,15 @@
              gas    — sustained fast motion, wall/lid bounces filling the box
            Compress Box lowers the heavy lid, but only in the gas phase. */
 
-        const PB_W = 760, PB_H = 480;                 // logical canvas size (drawn at 2x)
-        const PB_BOX = { x: 36, y: 34, w: 688, h: 404 };
+        const PB_W = 760, PB_H = 400;                 // logical canvas size (drawn at 2x)
+        const PB_BOX = { x: 36, y: 34, w: 688, h: 324 };
         const PB_LEFT = PB_BOX.x + 12;                // inner walls
         const PB_RIGHT = PB_BOX.x + PB_BOX.w - 12;
-        const PB_FLOOR = PB_BOX.y + PB_BOX.h - 10;    // floor surface (428)
+        const PB_FLOOR = PB_BOX.y + PB_BOX.h - 10;    // floor surface (348)
         const PB_LID_REST = 66;                       // lid underside (y) when open
-        const PB_LID_DOWN = 262;                      // lid underside (y) when compressed
+        const PB_LID_DOWN = 222;                      // lid underside (y) when compressed
         const PB_LID_THICK = 26;
-        const PB_COLS = 12, PB_ROWS = 5, PB_SPACING = 29; // solid grid: 60 particles
+        const PB_COLS = 10, PB_ROWS = 6, PB_SPACING = 31; // solid grid: 60 particles
         const pbReducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
         const PB_INFO = {
@@ -1414,12 +1420,15 @@
 
         function pbGridHomes() {
             const homes = [];
-            const r = 13;
+            // Centre the grid in the box, nudged up towards the lid: in the
+            // smaller container the top rows now sit just below the lid, and
+            // melting particles visibly drop from there to the floor.
+            const centreY = (PB_LID_REST + PB_FLOOR) / 2 - 24;
             for (let row = 0; row < PB_ROWS; row++) {
                 for (let col = 0; col < PB_COLS; col++) {
                     homes.push({
                         x: PB_W / 2 + (col - (PB_COLS - 1) / 2) * PB_SPACING,
-                        y: (PB_FLOOR - r) - (PB_ROWS - 1 - row) * PB_SPACING
+                        y: centreY + (row - (PB_ROWS - 1) / 2) * PB_SPACING
                     });
                 }
             }
@@ -1931,6 +1940,17 @@
             pbBind();
             pbResetSim();
             pbStartLoop();
+            // On Start: bring the sim card into view and open the
+            // instructions modal so learners read them before experimenting.
+            if (dom.simContainer) {
+                dom.simContainer.scrollIntoView({
+                    behavior: pbReducedMotion ? "auto" : "smooth",
+                    block: "start"
+                });
+            }
+            dom.helpBtn.classList.remove("pulse-help");
+            storageSet(SIM_CONFIG.simId + "-help-seen", "true");
+            openInstructionsModal();
         }
 
         function devReset() {
