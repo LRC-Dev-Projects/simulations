@@ -692,6 +692,21 @@
         @media (prefers-reduced-motion: reduce) {
             #pbCompressBtn.shake { animation: none; }
         }
+        .pb-continue-btn {
+            margin-left: auto;
+            flex-shrink: 0;
+            padding: 8px 16px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            display: none;
+        }
+        .pb-continue-btn.visible { display: inline-flex; }
 
     </style>
 </head>
@@ -785,6 +800,7 @@
                             <button type="button" class="pb-preset" data-pb-heat="10" aria-pressed="true">❄️ Cold — Solid</button>
                             <button type="button" class="pb-preset" data-pb-heat="50" aria-pressed="false">💧 Warm — Liquid</button>
                             <button type="button" class="pb-preset" data-pb-heat="90" aria-pressed="false">💨 Hot — Gas</button>
+                            <button type="button" class="pb-continue-btn" id="pbContinueBtn" aria-label="Continue to the top of the simulation">Continue</button>
                         </div>
 
                         <label class="pb-slider-label" for="pbHeat">
@@ -1455,7 +1471,7 @@
             }
         };
 
-        const pb = {
+const pb = {
             bound: false,
             particles: [],
             heatTarget: 10,
@@ -1467,6 +1483,8 @@
             paused: false,
             rafId: null,
             lastTs: 0,
+            compressionStartTime: 0,
+            timeoutId: null,
             visited: { solid: false, liquid: false, gas: false, compressed: false },
             celebrated: false,
             els: {}
@@ -1586,7 +1604,13 @@
             if (all && !pb.celebrated) {
                 pb.celebrated = true;
                 pbSnd("complete");
-                openMissionCompleteModal();
+                // The modal opens from the 5-second lid timer started in
+                // pbSetCompressed. If no timer is running (missions finished
+                // another way), schedule the same delay so the learner still
+                // gets a moment to look at the particles first.
+                if (!pb.timeoutId) {
+                    pb.timeoutId = setTimeout(openMissionCompleteModal, 5000);
+                }
             }
         }
 
@@ -1596,8 +1620,16 @@
             pb.els.compressBtn.textContent = on ? "↥ Release Lid" : "🗜️ Compress Box";
             pb.els.lidBadge.textContent = on ? "🗜️ Lid down — compressed!" : "Lid open";
             if (on) {
+                // Keep the lid down for 5 seconds so learners can observe the
+                // particles under pressure before the completion modal opens.
+                pb.compressionStartTime = Date.now();
+                if (pb.timeoutId) clearTimeout(pb.timeoutId);
+                pb.timeoutId = setTimeout(openMissionCompleteModal, 5000);
                 pbMarkMission("compressed");
                 if (!opts.silent) pbSnd("click");
+            } else if (pb.timeoutId) {
+                clearTimeout(pb.timeoutId);
+                pb.timeoutId = null;
             }
         }
 
@@ -2053,7 +2085,38 @@
             pbStopLoop();
             if (pb.els.slider) pbResetSim(); // restore Cold/Solid; loop restarts on next Start
         }
+
+        /* "Continue" button in the presets row: appears once the learner has
+           scrolled down to the info sections, and hides again as soon as the
+           top of the stage is back in view. Clicking it scrolls to the top of
+           the sim card (the same position the sim starts at). */
+        (function () {
+            var continueBtn = document.getElementById("pbContinueBtn");
+            var simContainer = document.getElementById("simContainer");
+            if (!continueBtn || !simContainer) return;
+
+            function updateContinueBtn() {
+                var scrolled = window.pageYOffset || document.documentElement.scrollTop;
+                var stageTop = simContainer.getBoundingClientRect().top;
+                // Hide as soon as the top of the stage is visible; show only
+                // when the learner has scrolled well past it.
+                if (stageTop >= 0 || scrolled <= 300) {
+                    continueBtn.classList.remove("visible");
+                } else {
+                    continueBtn.classList.add("visible");
+                }
+            }
+
+            window.addEventListener("scroll", updateContinueBtn, { passive: true });
+            updateContinueBtn();
+
+            continueBtn.addEventListener("click", function () {
+                simContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+        })();
     </script>
 </body>
 
 </html>
+
+
