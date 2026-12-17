@@ -815,51 +815,6 @@
                             <div class="pb-examples" id="pbExamples"></div>
                             <p id="pbExampleWhy" style="margin-top:10px;"></p>
                         </section>
-
-                    </div>
-
-                    <div class="pb-complete" id="pbComplete" role="status">
-                        ★ Mission complete! You explored all three states of matter — and squeezed a gas. ★
-                    </div>
-
-                    <div class="pb-table-wrap">
-                        <h3>📊 Compare the three states</h3>
-                        <table class="pb-compare" id="pbCompareTable" aria-label="Comparison of solid, liquid and gas particles">
-                            <thead>
-                                <tr>
-                                    <th scope="col">&nbsp;</th>
-                                    <th scope="col" data-col="solid">🧊 Solid</th>
-                                    <th scope="col" data-col="liquid">💧 Liquid</th>
-                                    <th scope="col" data-col="gas">💨 Gas</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <th scope="row">Arrangement</th>
-                                    <td data-col="solid">Neat, regular grid; particles touching</td>
-                                    <td data-col="liquid">Close together, but messy and random</td>
-                                    <td data-col="gas">Far apart, spread out randomly</td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">Movement</th>
-                                    <td data-col="solid">Vibrate slightly in fixed positions</td>
-                                    <td data-col="liquid">Slide and roll over each other</td>
-                                    <td data-col="gas">Fly fast in all directions, bounce off walls</td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">Shape &amp; volume</th>
-                                    <td data-col="solid">Own shape and own volume</td>
-                                    <td data-col="liquid">Own volume; takes the shape of its container</td>
-                                    <td data-col="gas">Fills the whole container — shape and volume change</td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">Can it be compressed?</th>
-                                    <td data-col="solid">Hardly at all — particles already touching</td>
-                                    <td data-col="liquid">Hardly at all — particles already close</td>
-                                    <td data-col="gas">Yes! Lots of empty space between particles</td>
-                                </tr>
-                            </tbody>
-                        </table>
                     </div>
                 </section>
             </div>
@@ -894,6 +849,56 @@
             <div class="button-row" style="margin-top: 18px; justify-content: flex-start;">
                 <button class="secondary-btn" id="cancelResetBtn">Cancel</button>
                 <button class="danger-btn" id="confirmResetBtn">Reset</button>
+            </div>
+        </section>
+        </div>
+
+    <div class="modal" id="missionCompleteModal" role="dialog" aria-modal="true" aria-labelledby="missionCompleteHeading">
+        <section class="modal-card">
+            <button class="close-btn" id="closeMissionCompleteBtn" aria-label="Close mission complete">×</button>
+            <h3 id="missionCompleteHeading">🎉 Mission Complete!</h3>
+            <div class="pb-table-wrap">
+                <h3>📊 Compare the three states</h3>
+                <table class="pb-compare" aria-label="Comparison of solid, liquid and gas particles">
+                    <thead>
+                        <tr>
+                            <th scope="col">&nbsp;</th>
+                            <th scope="col" data-col="solid">🧊 Solid</th>
+                            <th scope="col" data-col="liquid">💧 Liquid</th>
+                            <th scope="col" data-col="gas">💨 Gas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">Arrangement</th>
+                            <td data-col="solid">Neat, regular grid; particles touching</td>
+                            <td data-col="liquid">Close together, but messy and random</td>
+                            <td data-col="gas">Far apart, spread out randomly</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Movement</th>
+                            <td data-col="solid">Vibrate slightly in fixed positions</td>
+                            <td data-col="liquid">Slide and roll over each other</td>
+                            <td data-col="gas">Fly fast in all directions, bounce off walls</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Shape &amp; volume</th>
+                            <td data-col="solid">Own shape and own volume</td>
+                            <td data-col="liquid">Own volume; takes the shape of its container</td>
+                            <td data-col="gas">Fills the whole container — shape and volume change</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Can it be compressed?</th>
+                            <td data-col="solid">Hardly at all — particles already touching</td>
+                            <td data-col="liquid">Hardly at all — particles already close</td>
+                            <td data-col="gas">Yes! Lots of empty space between particles</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p id="missionCompleteNote" class="pb-note" style="margin-top: 16px; color: var(--text-soft); line-height: 1.55;"></p>
+            <div class="button-row" style="margin-top: 24px; justify-content: flex-start;">
+                <button class="primary-btn" id="closeMissionCompleteGotIt">Got it</button>
             </div>
         </section>
     </div>
@@ -934,7 +939,7 @@
             title: "The Particle Box Simulator",
             subtitle: "Solids, liquids and gases — watch the particles move!",
             badgeText: "CHEM",
-            homeEyebrow: "States of Matter · Model Particles",
+            homeEyebrow: "Integrated Science - Chemistry",
             homeDescription:
                 "A glass box full of tiny particles is yours to heat up and squeeze. Drag the Heat/Energy slider from Cold to Hot and watch the same particles change from a neat solid grid, to a sliding liquid, to a fast-flying gas. Then try to squash the gas with the heavy lid!",
             instructions: [
@@ -1188,7 +1193,10 @@
             resetConfirmModal: document.getElementById("resetConfirmModal"),
             closeResetConfirmBtn: document.getElementById("closeResetConfirmBtn"),
             cancelResetBtn: document.getElementById("cancelResetBtn"),
-            confirmResetBtn: document.getElementById("confirmResetBtn")
+            confirmResetBtn: document.getElementById("confirmResetBtn"),
+            missionCompleteModal: document.getElementById("missionCompleteModal"),
+            closeMissionCompleteBtn: document.getElementById("closeMissionCompleteBtn"),
+            closeMissionCompleteGotIt: document.getElementById("closeMissionCompleteGotIt")
         };
 
         initializeApp();
@@ -1257,6 +1265,13 @@
                 showScreen("home");
                 closeResetConfirmModal();
             });
+            dom.closeMissionCompleteBtn.addEventListener("click", closeMissionCompleteModal);
+            dom.closeMissionCompleteGotIt.addEventListener("click", closeMissionCompleteModal);
+            dom.missionCompleteModal.addEventListener("click", (event) => {
+                if (event.target === dom.missionCompleteModal) {
+                    closeMissionCompleteModal();
+                }
+            });
             dom.resetConfirmModal.addEventListener("click", (event) => {
                 if (event.target === dom.resetConfirmModal) {
                     closeResetConfirmModal();
@@ -1295,6 +1310,14 @@
 
         function closeResetConfirmModal() {
             dom.resetConfirmModal.classList.remove("show");
+        }
+
+        function openMissionCompleteModal() {
+            dom.missionCompleteModal.classList.add("show");
+        }
+
+        function closeMissionCompleteModal() {
+            dom.missionCompleteModal.classList.remove("show");
         }
 
         function showScreen(screenName) {
@@ -1562,8 +1585,8 @@
             const all = pb.visited.solid && pb.visited.liquid && pb.visited.gas && pb.visited.compressed;
             if (all && !pb.celebrated) {
                 pb.celebrated = true;
-                pb.els.complete.classList.add("show");
                 pbSnd("complete");
+                openMissionCompleteModal();
             }
         }
 
@@ -1617,9 +1640,11 @@
                 btn.setAttribute("aria-pressed", pbStateForHeat(Number(btn.dataset.pbHeat)) === key ? "true" : "false");
             });
 
-            pb.els.compare.querySelectorAll("[data-col]").forEach((cell) => {
-                cell.classList.toggle("pb-col-active", cell.dataset.col === key);
-            });
+            if (pb.els.compare) {
+                pb.els.compare.querySelectorAll("[data-col]").forEach((cell) => {
+                    cell.classList.toggle("pb-col-active", cell.dataset.col === key);
+                });
+            }
 
             if (changed) {
                 pb.els.factArrangement.textContent = info.arrangement;
@@ -1634,6 +1659,10 @@
                     pb.els.examples.appendChild(chip);
                 });
                 pb.appliedKey = key;
+                const panels = document.querySelector(".pb-panels");
+                if (panels) {
+                    panels.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                }
             }
             pbMarkMission(key);
         }
@@ -1982,7 +2011,6 @@
                 exampleWhy: document.getElementById("pbExampleWhy"),
                 missions: document.getElementById("pbMissions"),
                 complete: document.getElementById("pbComplete"),
-                compare: document.getElementById("pbCompareTable"),
                 presets: Array.prototype.slice.call(document.querySelectorAll("[data-pb-heat]"))
             };
             pb.els.ctx = pb.els.canvas ? pb.els.canvas.getContext("2d") : null;
