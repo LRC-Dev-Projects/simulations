@@ -702,11 +702,16 @@
             border-radius: 999px;
             font-size: 0.95rem;
             font-weight: 700;
+            line-height: 1;
             cursor: pointer;
             white-space: nowrap;
             display: none;
         }
-        .pb-continue-btn.visible { display: inline-flex; }
+        .pb-continue-btn.visible {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
         .pb-mission-actions {
             display: none;
             flex-wrap: wrap;
@@ -714,6 +719,25 @@
             margin-top: 12px;
         }
         .pb-mission-actions.visible { display: flex; }
+        .pb-head-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .pb-gear-btn {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            display: inline-grid;
+            place-items: center;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 1rem;
+            line-height: 1;
+            cursor: pointer;
+        }
         .confetti-piece {
             position: fixed;
             width: 8px;
@@ -788,7 +812,10 @@
                             <h2>🔬 The Particle Box</h2>
                             <p class="pb-sub">Same particles, three states of matter. Heat them, melt them, fly them — then squeeze them!</p>
                         </div>
-                        <div class="pb-state-pill" id="pbStatePill" data-state="solid" role="status">🧊 Solid · Cold</div>
+                        <div class="pb-head-status">
+                            <button type="button" class="pb-gear-btn" id="pbGearBtn" aria-label="Scroll to the top menu">⚙️</button>
+                            <div class="pb-state-pill" id="pbStatePill" data-state="solid" role="status">🧊 Solid · Cold</div>
+                        </div>
                     </div>
 
                     <div class="pb-stage-row">
@@ -2174,6 +2201,31 @@ const pb = {
 
             continueBtn.addEventListener("click", function () {
                 simContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+        })();
+
+        /* Settings gear next to the state pill: scrolls to the very top so the
+           topbar can be used, and hides itself while the topbar is in view. */
+        (function () {
+            var gearBtn = document.getElementById("pbGearBtn");
+            var topbar = document.querySelector(".topbar");
+            if (!gearBtn || !topbar) return;
+
+            function updateGearBtn() {
+                var topbarRect = topbar.getBoundingClientRect();
+                var topbarInView = topbarRect.bottom > 0;
+                gearBtn.classList.toggle("hidden", topbarInView);
+            }
+
+            window.addEventListener("scroll", updateGearBtn, { passive: true });
+            updateGearBtn();
+
+            gearBtn.addEventListener("click", function () {
+                window.scrollTo({
+                    top: 0,
+                    left: 0,
+                    behavior: pbReducedMotion ? "auto" : "smooth"
+                });
             });
         })();
     </script>
