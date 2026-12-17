@@ -1504,11 +1504,12 @@
 
         /* --- THE PARTICLE BOX SIMULATOR ---
            A glass box of 84 particles (canvas). The box is sized so the
-           solid grid and the liquid pile both fill it almost to the lid
-           (blocking it), while the same particles still fly as a gas.
+           solid grid fills it almost to the lid (blocking it), while the
+           same particles settle as a liquid and still fly as a gas.
            The Heat/Energy slider drives three behaviours:
              solid  — spring back to neat grid homes, tiny vibration
-             liquid — gravity + collisions, settling and sliding at the bottom
+             liquid — gravity, a gentle side-to-side slosh and surface
+                      ripples, so particles flow down and bounce between walls
              gas    — sustained fast motion, wall/lid bounces filling the box
            Compress Box lowers the heavy lid, but only in the gas phase. */
 
@@ -1559,6 +1560,9 @@ const pb = {
             particles: [],
             heatTarget: 10,
             heatSmooth: 10,
+            liquidSway: 0,
+            liquidSwayPhase: 0,
+            liquidWavePhase: 0,
             stateKey: "solid",
             appliedKey: "",
             compressed: false,
@@ -1594,23 +1598,25 @@ const pb = {
             return homes;
         }
 
-        /* Liquid pile positions: disordered slots (jittered, domed top)
-           filling the box from the floor almost up to the lid, so the
-           liquid blocks the lid just like the solid does. Particles are
-           softly attracted to these slots and slide/jitter around them. */
+        /* Liquid pile slots: seven slightly offset rows filling the box from
+           the floor to just below the lid. Spacing is wider than the largest
+           particle diameter so particles never overlap at rest. */
         function pbLiquidHomes() {
             const slots = [];
-            const rowCounts = [16, 15, 14, 13, 11, 9, 6]; // bottom → top, 84 slots
-            const innerW = PB_RIGHT - PB_LEFT;
+            const rowCounts = [15, 14, 13, 12, 11, 10, 9]; // bottom → top, 84 slots
+            const spacingX = 26.6;
+            const spacingY = 28;
+            const baseY = PB_FLOOR - 13;
             rowCounts.forEach((count, row) => {
-                const y = (PB_FLOOR - 11.5) - row * 27;
-                // Upper rows plateau at 62% width so the pile top sits in a
-                // broad layer just below the lid, blocking it across the middle.
-                const spread = innerW * Math.max(count / 16, 0.62) * 0.92;
+                const y = baseY - row * spacingY;
                 for (let col = 0; col < count; col++) {
-                    const t = count === 1 ? 0 : col / (count - 1) - 0.5;
-                    const jitter = (((row * 7 + col * 13) % 7) - 3) * 1.5;
-                    slots.push({ x: PB_W / 2 + t * spread + jitter, y: y });
+                    let x = PB_W / 2 + (col - (count - 1) / 2) * spacingX;
+                    x += (((row * 7 + col * 13) % 7) - 3) * 0.33;
+                    const jy = (((row * 5 + col * 11) % 5) - 2) * 0.4;
+                    slots.push({
+                        x: pbClamp(x, PB_LEFT + 12.4, PB_RIGHT - 12.4),
+                        y: pbClamp(y + jy, PB_LID_REST + 12.4, PB_FLOOR - 12.4)
+                    });
                 }
             });
             // Shuffle so particles settle into whichever slot physics brings them to.
@@ -1813,6 +1819,13 @@ const pb = {
             pb.lidUnder += (lidTarget - pb.lidUnder) * Math.min(1, 0.06 * s);
 
             const speedScale = pbReducedMotion ? 0.55 : 1;
+            // Slow, continuous slosh so the liquid body surges between the
+            // left and right walls and back again.
+            pb.liquidSwayPhase += 0.021 * (0.75 + heat / 100) * speedScale * s;
+            pb.liquidSway = Math.sin(pb.liquidSwayPhase);
+            // Ripples travel across the liquid surface (drawn as a small
+            // vertical wave on the top layer in pbDraw).
+            pb.liquidWavePhase += 0.09 * (0.8 + heat / 100) * speedScale * s;
             const dampSolid = Math.pow(0.86, s);
             const dampLiquid = Math.pow(0.985, s);
             const liquidWarmth = 0.5 + heat / 100; // hotter liquid slides more
@@ -1824,13 +1837,19 @@ const pb = {
                     p.vx = (p.vx + (p.home.x - p.x) * 0.05 * s) * dampSolid;
                     p.vy = (p.vy + (p.home.y - p.y) * 0.05 * s) * dampSolid;
                 } else if (key === "liquid") {
-                    p.vy += 0.22 * s; // gravity settles particles at the bottom
-                    // Soft attraction to its pile slot keeps the liquid
-                    // filled almost to the lid while it slides around it.
-                    p.vx += (p.liquidHome.x - p.x) * 0.028 * s;
-                    p.vy += (p.liquidHome.y - p.y) * 0.028 * s;
-                    p.vx += (Math.random() - 0.5) * 0.17 * s * liquidWarmth;
-                    p.vy += (Math.random() - 0.5) * 0.06 * s;
+                    p.vy += 0.22 * s; // gravity pulls the liquid downwards
+                    // The pile holds its full volume near the lid, while its
+                    // upper layers slosh further than the base so the liquid
+                    // rocks between the walls and its surface tilts.
+                    const depth = pbClamp((PB_FLOOR - 13 - p.liquidHome.y) / (6 * 28), 0, 1);
+                    const sway = pb.liquidSway * (0.15 + 0.95 * depth) * 30;
+                    const across = (p.liquidHome.x - PB_W / 2) / ((PB_RIGHT - PB_LEFT) / 2);
+                    const tilt = pb.liquidSway * across * 6 * depth;
+                    p.vx += (p.liquidHome.x + sway - p.x) * 0.026 * s;
+                    p.vy += (p.liquidHome.y - tilt - p.y) * 0.034 * s;
+                    // Gentle churn keeps the arrangement messy and fluid.
+                    p.vx += (Math.random() - 0.5) * 0.07 * s * liquidWarmth;
+                    p.vy += (Math.random() - 0.5) * 0.04 * s;
                     p.vx *= dampLiquid; p.vy *= dampLiquid;
                     const sp = Math.hypot(p.vx, p.vy);
                     const cap = 2.3 * speedScale * (0.6 + heat / 130);
@@ -1857,7 +1876,7 @@ const pb = {
 
                 // Walls, floor and the underside of the lid.
                 const floorRest = key === "gas" ? 1 : (key === "liquid" ? 0.18 : 0.3);
-                const wallRest = key === "solid" ? 0.3 : 1;
+                const wallRest = key === "gas" ? 1 : (key === "liquid" ? 0.6 : 0.3);
                 if (p.x < PB_LEFT + p.r) { p.x = PB_LEFT + p.r; p.vx = Math.abs(p.vx) * wallRest; }
                 if (p.x > PB_RIGHT - p.r) { p.x = PB_RIGHT - p.r; p.vx = -Math.abs(p.vx) * wallRest; }
                 if (p.y > PB_FLOOR - p.r) {
@@ -1893,15 +1912,47 @@ const pb = {
                         a.vx -= impulse * nx; a.vy -= impulse * ny;
                         b.vx += impulse * nx; b.vy += impulse * ny;
                     }
+                    if (key === "liquid") {
+                        // Tangential friction lets touching particles slide
+                        // past each other instead of sticking together.
+                        const tx = -ny, ty = nx;
+                        const alongT = rvx * tx + rvy * ty;
+                        const jt = -alongT * 0.12;
+                        a.vx -= jt * tx; a.vy -= jt * ty;
+                        b.vx += jt * tx; b.vy += jt * ty;
+                    }
                 }
             }
 
             // Collision separation can nudge a particle into a wall/lid for a
-            // frame — clamp positions back inside the box.
-            pb.particles.forEach((p) => {
+            // frame — clamp positions back inside the box, then run a couple
+            // of position-only separation passes so particles stay unoverlapped.
+            const clampInsideBox = (p) => {
                 p.x = pbClamp(p.x, PB_LEFT + p.r, PB_RIGHT - p.r);
                 p.y = pbClamp(p.y, pb.lidUnder + p.r, PB_FLOOR - p.r);
-            });
+            };
+            pb.particles.forEach(clampInsideBox);
+            for (let pass = 0; pass < 20; pass++) {
+                for (let i = 0; i < pb.particles.length; i++) {
+                    const a = pb.particles[i];
+                    for (let j = i + 1; j < pb.particles.length; j++) {
+                        const b = pb.particles[j];
+                        const dx = b.x - a.x, dy = b.y - a.y;
+                        const minDist = a.r + b.r;
+                        const d2 = dx * dx + dy * dy;
+                        if (d2 >= minDist * minDist) continue;
+                        let nx = 1, ny = 0, push = minDist / 2 + 0.01;
+                        if (d2 > 0.0001) {
+                            const d = Math.sqrt(d2);
+                            nx = dx / d; ny = dy / d;
+                            push = (minDist - d) / 2 + 0.01;
+                        }
+                        a.x -= nx * push; a.y -= ny * push;
+                        b.x += nx * push; b.y += ny * push;
+                    }
+                }
+                pb.particles.forEach(clampInsideBox);
+            }
         }
 
         /* ---------------- drawing ---------------- */
@@ -1965,25 +2016,52 @@ const pb = {
 
             // Particles.
             const vibAmp = pb.stateKey === "solid" && !pbReducedMotion ? 0.7 + pb.heatSmooth * 0.045 : 0;
+            // Local top surface of the liquid, sampled in vertical strips so
+            // the ripple follows the tilted surface as it sloshes.
+            const WAVE_BINS = 16;
+            const waveSpan = PB_RIGHT - PB_LEFT;
+            let liquidTopByBin = null;
+            if (pb.stateKey === "liquid") {
+                liquidTopByBin = new Array(WAVE_BINS).fill(Infinity);
+                pb.particles.forEach((p) => {
+                    const b = pbClamp(Math.floor((p.x - PB_LEFT) / waveSpan * WAVE_BINS), 0, WAVE_BINS - 1);
+                    if (p.y < liquidTopByBin[b]) liquidTopByBin[b] = p.y;
+                });
+            }
             pb.particles.forEach((p) => {
                 let x = p.x, y = p.y;
                 if (vibAmp > 0) {
                     x += Math.sin(ts * 0.012 + p.phase) * vibAmp;
                     y += Math.cos(ts * 0.0105 + p.phase * 1.7) * vibAmp * 0.8;
                 }
-                const g = ctx.createRadialGradient(x - p.r * 0.35, y - p.r * 0.4, p.r * 0.15, x, y, p.r);
+                if (liquidTopByBin) {
+                    const b = pbClamp(Math.floor((p.x - PB_LEFT) / waveSpan * WAVE_BINS), 0, WAVE_BINS - 1);
+                    const fromTop = p.y - liquidTopByBin[b];
+                    if (fromTop < 20) {
+                        const nearSurface = 1 - fromTop / 20;
+                        // Ripple only lifts the top layer (never pushes it down),
+                        // so the drawn wave cannot make neighbours overlap.
+                        const ripple = Math.sin(p.x * 0.06 + pb.liquidWavePhase) * 1.6 +
+                            Math.sin(p.x * 0.11 - pb.liquidWavePhase * 1.4) * 0.6 + 2.2;
+                        y -= ripple * nearSurface;
+                    }
+                }
+                // In liquid, a slight inset keeps drawn edges apart even if
+                // the collision solver has a sub-pixel residual overlap.
+                const drawR = pb.stateKey === "liquid" ? p.r - 0.8 : p.r;
+                const g = ctx.createRadialGradient(x - drawR * 0.35, y - drawR * 0.4, drawR * 0.15, x, y, drawR);
                 g.addColorStop(0, "hsl(" + p.hue + ",90%,82%)");
                 g.addColorStop(0.55, "hsl(" + p.hue + ",85%,60%)");
                 g.addColorStop(1, "hsl(" + p.hue + ",82%,42%)");
                 ctx.beginPath();
-                ctx.arc(x, y, p.r, 0, Math.PI * 2);
+                ctx.arc(x, y, drawR, 0, Math.PI * 2);
                 ctx.fillStyle = g;
                 ctx.fill();
                 ctx.strokeStyle = "hsla(" + p.hue + ",80%,32%,0.55)";
                 ctx.lineWidth = 1.2;
                 ctx.stroke();
                 ctx.beginPath();
-                ctx.arc(x - p.r * 0.34, y - p.r * 0.38, Math.max(1.6, p.r * 0.18), 0, Math.PI * 2);
+                ctx.arc(x - drawR * 0.34, y - drawR * 0.38, Math.max(1.6, drawR * 0.18), 0, Math.PI * 2);
                 ctx.fillStyle = "rgba(255,255,255,0.85)";
                 ctx.fill();
             });
@@ -2083,6 +2161,9 @@ const pb = {
             pbMakeParticles();
             pb.heatTarget = 10;
             pb.heatSmooth = 10;
+            pb.liquidSway = 0;
+            pb.liquidSwayPhase = 0;
+            pb.liquidWavePhase = 0;
             pb.stateKey = "solid";
             pb.appliedKey = "";
             pb.paused = false;
