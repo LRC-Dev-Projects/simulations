@@ -1744,6 +1744,65 @@ const pb = {
             pbDefaultNote();
         }
 
+        /* Delayed, settle-aware scroll down to the info panels. In solid and
+           liquid we wait until the particles have mostly settled; in gas we
+           wait a few seconds so the fast movement can be watched first. */
+        let pbScrollTimer = null;
+
+        function pbSchedulePanelsScroll() {
+            if (pbScrollTimer) { clearTimeout(pbScrollTimer); pbScrollTimer = null; }
+            const key = pb.stateKey;
+            if (key === "gas") {
+                pbScrollTimer = setTimeout(pbScrollToPanels, 3500);
+                return;
+            }
+            const started = Date.now();
+            const check = () => {
+                const settled = pbParticlesMostlySettled();
+                const elapsed = Date.now() - started;
+                if ((settled && elapsed >= 900) || elapsed >= 6000) {
+                    pbScrollTimer = null;
+                    pbScrollToPanels();
+                } else {
+                    pbScrollTimer = setTimeout(check, 250);
+                }
+            };
+            pbScrollTimer = setTimeout(check, 600);
+        }
+
+        function pbParticlesMostlySettled() {
+            if (!pb.particles.length) return true;
+            let total = 0;
+            pb.particles.forEach((p) => { total += Math.hypot(p.vx, p.vy); });
+            return total / pb.particles.length < 1.0;
+        }
+
+        function pbScrollToPanels() {
+            const panels = document.querySelector(".pb-panels");
+            if (!panels) return;
+            const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+            const target = panels.getBoundingClientRect().top + scrollY - 16;
+            pbSlowScrollTo(target, 1400);
+        }
+
+        /* Slower, eased scroll than the browser's built-in smooth scrolling. */
+        function pbSlowScrollTo(targetY, duration) {
+            const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            targetY = pbClamp(targetY, 0, maxY);
+            if (pbReducedMotion) { window.scrollTo(0, targetY); return; }
+            const startY = window.pageYOffset || document.documentElement.scrollTop;
+            const delta = targetY - startY;
+            if (Math.abs(delta) < 4) return;
+            const startTs = performance.now();
+            function step(ts) {
+                const t = Math.min(1, (ts - startTs) / duration);
+                const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+                window.scrollTo(0, startY + delta * eased);
+                if (t < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
         function pbRefreshStateUI(force) {
             const key = pb.stateKey;
             const info = PB_INFO[key];
@@ -1780,10 +1839,9 @@ const pb = {
                     pb.els.examples.appendChild(chip);
                 });
                 pb.appliedKey = key;
-                const panels = document.querySelector(".pb-panels");
-                if (panels) {
-                    panels.scrollIntoView({ behavior: "smooth", block: "nearest" });
-                }
+                // Don't yank the page on the initial/reset refresh; only
+                // scroll for genuine state changes (see pbSchedulePanelsScroll).
+                if (!force) pbSchedulePanelsScroll();
             }
             pbMarkMission(key);
         }
@@ -1837,22 +1895,18 @@ const pb = {
                     p.vx = (p.vx + (p.home.x - p.x) * 0.05 * s) * dampSolid;
                     p.vy = (p.vy + (p.home.y - p.y) * 0.05 * s) * dampSolid;
                 } else if (key === "liquid") {
-                    p.vy += 0.22 * s; // gravity pulls the liquid downwards
-                    // The pile holds its full volume near the lid, while its
-                    // upper layers slosh further than the base so the liquid
-                    // rocks between the walls and its surface tilts.
-                    const depth = pbClamp((PB_FLOOR - 13 - p.liquidHome.y) / (6 * 28), 0, 1);
-                    const sway = pb.liquidSway * (0.15 + 0.95 * depth) * 30;
-                    const across = (p.liquidHome.x - PB_W / 2) / ((PB_RIGHT - PB_LEFT) / 2);
-                    const tilt = pb.liquidSway * across * 6 * depth;
-                    p.vx += (p.liquidHome.x + sway - p.x) * 0.026 * s;
-                    p.vy += (p.liquidHome.y - tilt - p.y) * 0.034 * s;
-                    // Gentle churn keeps the arrangement messy and fluid.
-                    p.vx += (Math.random() - 0.5) * 0.07 * s * liquidWarmth;
-                    p.vy += (Math.random() - 0.5) * 0.04 * s;
+                    p.vy += 0.3 * s; // gravity pulls the liquid downwards
+                    // No fixed lattice: the pile finds its own level like
+                    // water. A slow horizontal surge, stronger near the
+                    // surface, keeps it rocking gently between the walls.
+                    const depth = pbClamp((PB_FLOOR - p.y) / (PB_FLOOR - PB_LID_REST), 0, 1);
+                    p.vx += pb.liquidSway * 0.05 * (0.25 + depth) * s;
+                    // Tiny churn keeps the arrangement messy and fluid.
+                    p.vx += (Math.random() - 0.5) * 0.05 * s * liquidWarmth;
+                    p.vy += (Math.random() - 0.5) * 0.02 * s;
                     p.vx *= dampLiquid; p.vy *= dampLiquid;
                     const sp = Math.hypot(p.vx, p.vy);
-                    const cap = 2.3 * speedScale * (0.6 + heat / 130);
+                    const cap = 2.6 * speedScale * (0.6 + heat / 130);
                     if (sp > cap && sp > 0) { p.vx = p.vx / sp * cap; p.vy = p.vy / sp * cap; }
                 } else { // gas: keep each particle near its own fast cruising speed
                     const heatFactor = 0.78 + 0.4 * pbClamp((heat - 67) / 33, 0, 1);
@@ -1876,13 +1930,13 @@ const pb = {
 
                 // Walls, floor and the underside of the lid.
                 const floorRest = key === "gas" ? 1 : (key === "liquid" ? 0.18 : 0.3);
-                const wallRest = key === "gas" ? 1 : (key === "liquid" ? 0.6 : 0.3);
+                const wallRest = key === "gas" ? 1 : (key === "liquid" ? 0.4 : 0.3);
                 if (p.x < PB_LEFT + p.r) { p.x = PB_LEFT + p.r; p.vx = Math.abs(p.vx) * wallRest; }
                 if (p.x > PB_RIGHT - p.r) { p.x = PB_RIGHT - p.r; p.vx = -Math.abs(p.vx) * wallRest; }
                 if (p.y > PB_FLOOR - p.r) {
                     p.y = PB_FLOOR - p.r;
                     p.vy = -Math.abs(p.vy) * floorRest;
-                    if (key === "liquid") p.vx *= 0.94; // floor friction, still slides
+                    if (key === "liquid") p.vx *= 0.97; // floor friction, still slides
                 }
                 if (p.y - p.r < pb.lidUnder) {
                     p.y = pb.lidUnder + p.r;
@@ -1891,7 +1945,7 @@ const pb = {
             });
 
             // Particle–particle collisions (60 particles → cheap enough).
-            const restitution = key === "gas" ? 0.95 : (key === "liquid" ? 0.35 : 0);
+            const restitution = key === "gas" ? 0.95 : (key === "liquid" ? 0.2 : 0);
             for (let i = 0; i < pb.particles.length; i++) {
                 const a = pb.particles[i];
                 for (let j = i + 1; j < pb.particles.length; j++) {
@@ -1913,13 +1967,18 @@ const pb = {
                         b.vx += impulse * nx; b.vy += impulse * ny;
                     }
                     if (key === "liquid") {
-                        // Tangential friction lets touching particles slide
-                        // past each other instead of sticking together.
+                        // Low tangential friction lets particles slide past
+                        // each other like water instead of sticking.
                         const tx = -ny, ty = nx;
                         const alongT = rvx * tx + rvy * ty;
-                        const jt = -alongT * 0.12;
+                        const jt = -alongT * 0.06;
                         a.vx -= jt * tx; a.vy -= jt * ty;
                         b.vx += jt * tx; b.vy += jt * ty;
+                        // Viscosity: overlapping particles share momentum so
+                        // the body flows together instead of scattering.
+                        const dvx = b.vx - a.vx, dvy = b.vy - a.vy;
+                        a.vx += dvx * 0.02; a.vy += dvy * 0.02;
+                        b.vx -= dvx * 0.02; b.vy -= dvy * 0.02;
                     }
                 }
             }
@@ -2164,6 +2223,10 @@ const pb = {
             pb.liquidSway = 0;
             pb.liquidSwayPhase = 0;
             pb.liquidWavePhase = 0;
+            if (typeof pbScrollTimer !== "undefined" && pbScrollTimer) {
+                clearTimeout(pbScrollTimer);
+                pbScrollTimer = null;
+            }
             pb.stateKey = "solid";
             pb.appliedKey = "";
             pb.paused = false;
