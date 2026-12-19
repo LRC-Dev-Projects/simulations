@@ -565,6 +565,11 @@
             color: #fff;
             border-color: transparent;
         }
+        .pb-preset:disabled,
+        #pbHeat:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
         .pb-slider-label { display: block; font-weight: 800; margin-bottom: 8px; }
         .pb-slider-label .pb-energy { color: var(--muted); font-weight: 700; }
         #pbHeat {
@@ -2346,6 +2351,31 @@ const pb = {
             continueBtn.addEventListener("click", function () {
                 simContainer.scrollIntoView({ behavior: "smooth", block: "start" });
             });
+        })();
+
+        /* Lock the state presets and Heat/Energy slider while the stage is
+           scrolled out of view (for example while reading the info panels
+           after the automatic scroll), and unlock them once the stage is
+           fully visible again. */
+        (function () {
+            var slider = document.getElementById("pbHeat");
+            var stage = document.querySelector(".pb-stage-wrap");
+            if (!slider || !stage) return;
+            var stateControls = Array.prototype.slice
+                .call(document.querySelectorAll("[data-pb-heat]"))
+                .concat([slider]);
+
+            function updateStateControls() {
+                var stageRect = stage.getBoundingClientRect();
+                var stageFullyInView = stageRect.top >= 0 && stageRect.bottom <= window.innerHeight;
+                stateControls.forEach(function (control) {
+                    control.disabled = !stageFullyInView;
+                });
+            }
+
+            window.addEventListener("scroll", updateStateControls, { passive: true });
+            window.addEventListener("resize", updateStateControls);
+            updateStateControls();
         })();
 
         /* Settings gear next to the state pill: scrolls to the very top so the
