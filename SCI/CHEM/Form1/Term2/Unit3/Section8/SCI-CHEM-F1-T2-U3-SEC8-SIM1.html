@@ -610,10 +610,25 @@
             margin-top: 14px;
         }
         .pb-panel {
+            position: relative;
             padding: 14px 16px;
             border-radius: 18px;
             border: 1px solid var(--border);
             background: color-mix(in srgb, var(--surface-2) 35%, transparent);
+        }
+        .pb-panels.pb-panels-scrolling .pb-panel::after {
+            content: "";
+            position: absolute;
+            inset: -4px;
+            border-radius: 22px;
+            border: 2px solid color-mix(in srgb, var(--accent) 75%, transparent);
+            animation: pbPanelPulse 0.9s ease-out infinite;
+            pointer-events: none;
+        }
+        @keyframes pbPanelPulse {
+            0% { opacity: 0.9; transform: scale(0.99); }
+            70% { opacity: 0; transform: scale(1.03); }
+            100% { opacity: 0; }
         }
         .pb-panel h3 { margin: 0 0 8px; font-size: 1.02rem; }
         .pb-panel p, .pb-panel li { color: var(--text-soft); line-height: 1.55; }
@@ -696,6 +711,7 @@
         }
         @media (prefers-reduced-motion: reduce) {
             #pbCompressBtn.shake { animation: none; }
+            .pb-panels.pb-panels-scrolling .pb-panel::after { animation: none; }
         }
         .pb-continue-btn {
             margin-left: auto;
@@ -1787,23 +1803,87 @@ const pb = {
             if (!panels) return;
             const scrollY = window.pageYOffset || document.documentElement.scrollTop;
             const target = panels.getBoundingClientRect().top + scrollY - 16;
-            pbSlowScrollTo(target, 1400);
+            panels.classList.add("pb-panels-scrolling");
+            pbSlowScrollTo(target, 1400, () => {
+                panels.classList.remove("pb-panels-scrolling");
+            });
+        }
+
+        /* Block upward scrolling (wheel, touch, keys, scrollbar) while a
+           downward automatic scroll is in progress. */
+        let pbAutoScrollLock = null;
+
+        function pbStartAutoScrollLock(startY) {
+            pbEndAutoScrollLock();
+            pbAutoScrollLock = { lastY: startY, touchY: null };
+
+            const blockUpKeys = new Set(["ArrowUp", "PageUp", "Home"]);
+            const onWheel = (event) => {
+                if (event.deltaY < 0) event.preventDefault();
+            };
+            const onKeyDown = (event) => {
+                if (blockUpKeys.has(event.key)) event.preventDefault();
+            };
+            const onTouchStart = (event) => {
+                if (event.touches.length) pbAutoScrollLock.touchY = event.touches[0].clientY;
+            };
+            const onTouchMove = (event) => {
+                if (pbAutoScrollLock && pbAutoScrollLock.touchY !== null &&
+                    event.touches.length && event.touches[0].clientY > pbAutoScrollLock.touchY) {
+                    event.preventDefault();
+                }
+            };
+            const onScroll = () => {
+                if (!pbAutoScrollLock) return;
+                const currentY = window.pageYOffset || document.documentElement.scrollTop;
+                if (currentY < pbAutoScrollLock.lastY - 1) {
+                    window.scrollTo(0, pbAutoScrollLock.lastY);
+                }
+            };
+
+            window.addEventListener("wheel", onWheel, { passive: false });
+            window.addEventListener("keydown", onKeyDown);
+            window.addEventListener("touchstart", onTouchStart, { passive: true });
+            window.addEventListener("touchmove", onTouchMove, { passive: false });
+            window.addEventListener("scroll", onScroll, { passive: true });
+            pbAutoScrollLock.cleanup = () => {
+                window.removeEventListener("wheel", onWheel);
+                window.removeEventListener("keydown", onKeyDown);
+                window.removeEventListener("touchstart", onTouchStart);
+                window.removeEventListener("touchmove", onTouchMove);
+                window.removeEventListener("scroll", onScroll);
+            };
+        }
+
+        function pbEndAutoScrollLock() {
+            if (!pbAutoScrollLock) return;
+            pbAutoScrollLock.cleanup();
+            pbAutoScrollLock = null;
         }
 
         /* Slower, eased scroll than the browser's built-in smooth scrolling. */
-        function pbSlowScrollTo(targetY, duration) {
+        function pbSlowScrollTo(targetY, duration, onDone) {
             const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
             targetY = pbClamp(targetY, 0, maxY);
-            if (pbReducedMotion) { window.scrollTo(0, targetY); return; }
+            const finish = typeof onDone === "function" ? onDone : () => {};
+            if (pbReducedMotion) { window.scrollTo(0, targetY); finish(); return; }
             const startY = window.pageYOffset || document.documentElement.scrollTop;
             const delta = targetY - startY;
-            if (Math.abs(delta) < 4) return;
+            if (Math.abs(delta) < 4) { finish(); return; }
             const startTs = performance.now();
+            if (delta > 0) pbStartAutoScrollLock(startY);
             function step(ts) {
                 const t = Math.min(1, (ts - startTs) / duration);
                 const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-                window.scrollTo(0, startY + delta * eased);
-                if (t < 1) requestAnimationFrame(step);
+                const currentY = startY + delta * eased;
+                if (pbAutoScrollLock && delta > 0) pbAutoScrollLock.lastY = currentY;
+                window.scrollTo(0, currentY);
+                if (t < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    if (delta > 0) pbEndAutoScrollLock();
+                    finish();
+                }
             }
             requestAnimationFrame(step);
         }
