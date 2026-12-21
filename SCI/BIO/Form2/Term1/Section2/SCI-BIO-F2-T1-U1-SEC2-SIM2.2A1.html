@@ -1738,291 +1738,365 @@
             figure.className = "instruction-figure";
             if (options.compact) figure.classList.add("compact");
             figure.innerHTML = `
-                <svg viewBox="0 0 480 335" xmlns="http://www.w3.org/2000/svg"
-                     role="img" aria-labelledby="pulseGuideTitle">
-                    <title id="pulseGuideTitle">A side view of the head showing two fingers resting on the neck just below the jawline to feel the pulse, while the other hand presses the TAP button</title>
+                
 
-                    <defs>
-                        <linearGradient id="skinHead" gradientUnits="userSpaceOnUse" x1="45" y1="18" x2="175" y2="175">
-                            <stop offset="0" stop-color="#ffdabd"/>
-                            <stop offset="0.55" stop-color="#f5c09a"/>
-                            <stop offset="1" stop-color="#dd9c74"/>
-                        </linearGradient>
-                        <linearGradient id="skinHandL" gradientUnits="userSpaceOnUse" x1="8" y1="120" x2="120" y2="305">
-                            <stop offset="0" stop-color="#ffddc1"/>
-                            <stop offset="0.55" stop-color="#f3bc96"/>
-                            <stop offset="1" stop-color="#d7906a"/>
-                        </linearGradient>
-                        <linearGradient id="skinHandR" gradientUnits="userSpaceOnUse" x1="300" y1="18" x2="416" y2="240">
-                            <stop offset="0" stop-color="#ffddc1"/>
-                            <stop offset="0.55" stop-color="#f3bc96"/>
-                            <stop offset="1" stop-color="#d7906a"/>
-                        </linearGradient>
-                        <linearGradient id="hairGrad" gradientUnits="userSpaceOnUse" x1="54" y1="30" x2="140" y2="120">
-                            <stop offset="0" stop-color="#74583d"/>
-                            <stop offset="0.5" stop-color="#4b3624"/>
-                            <stop offset="1" stop-color="#2c1f13"/>
-                        </linearGradient>
-                        <linearGradient id="shirtGrad" gradientUnits="userSpaceOnUse" x1="30" y1="194" x2="200" y2="290">
-                            <stop offset="0" stop-color="#8d9dbe"/>
-                            <stop offset="1" stop-color="#505c75"/>
-                        </linearGradient>
-                        <linearGradient id="buttonGrad" gradientUnits="userSpaceOnUse" x1="310" y1="225" x2="420" y2="283">
-                            <stop offset="0" stop-color="#9ceaff"/>
-                            <stop offset="0.5" stop-color="#48cdf6"/>
-                            <stop offset="1" stop-color="#0c9ad6"/>
-                        </linearGradient>
-                        <linearGradient id="glossGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
-                            <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-                        </linearGradient>
-                        <filter id="handOutline" x="-30%" y="-30%" width="160%" height="160%">
-                            <feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="expanded"/>
-                            <feFlood flood-color="#b97a53" result="outlineColor"/>
-                            <feComposite in="outlineColor" in2="expanded" operator="in" result="outline"/>
-                            <feDropShadow in="SourceAlpha" dx="0" dy="4" stdDeviation="3.5"
-                                          flood-color="#5a2f1c" flood-opacity="0.30" result="shadow"/>
-                            <feMerge>
-                                <feMergeNode in="shadow"/>
-                                <feMergeNode in="outline"/>
-                                <feMergeNode in="SourceGraphic"/>
-                            </feMerge>
-                        </filter>
-                        <filter id="softShadow" x="-30%" y="-30%" width="160%" height="180%">
-                            <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#04121f" flood-opacity="0.45"/>
-                        </filter>
-                    </defs>
+<svg viewBox="0 0 480 335" xmlns="http://www.w3.org/2000/svg"
+     role="img" aria-labelledby="pulseGuideTitle">
 
-                    <line x1="240" y1="26" x2="240" y2="320" style="stroke: var(--border)"
-                          stroke-width="2" stroke-dasharray="6 7"/>
+    <title id="pulseGuideTitle">A side view of a head showing two fingers resting on the neck just below the jawline to feel the pulse, while the other hand presses the TAP button</title>
 
-                    <!-- Left: shoulders / torso. Drawn AFTER the head (see
-                         below) so its neckline tucks around the neck base
-                         and the shoulders sit proportionately under it. -->
+    <defs>
+        <linearGradient id="skinHead" gradientUnits="userSpaceOnUse" x1="45" y1="18" x2="175" y2="175">
+            <stop offset="0" stop-color="#ffdabd"/>
+            <stop offset="0.55" stop-color="#f5c09a"/>
+            <stop offset="1" stop-color="#dd9c74"/>
+        </linearGradient>
 
-                    <!-- Left: side-profile head and neck, facing right.
-                         Silhouette retraced from Head.png (large rounded
-                         cranium, pointed nose, small lips/chin, jaw running
-                         diagonally up to a large ear); skin and hair fills
-                         are unchanged. -->
-                    <path d="M48 189
-                             C50 180 54 170 58 162
-                             C61 155 63 147 61 138
-                             C59 129 53 120 48 110
-                             C43 100 39 90 40 78
-                             C41 62 50 44 66 32
-                             C82 20 104 12 124 15
-                             C144 18 162 30 170 50
-                             C175 62 176 74 176 86
-                             C176 92 179 98 183 103
-                             C186 107 189 109 188 113
-                             C187 117 182 120 179 122
-                             C177 124 177 127 179 129
-                             C181 131 179 133 177 135
-                             C175 139 175 143 176 148
-                             C177 154 174 160 170 163
-                             C160 170 146 173 138 178
-                             C134 185 132 192 132 200
-                             C104 206 70 201 48 189 Z"
-                          fill="url(#skinHead)" stroke="#2b2b2b" stroke-width="2.8" stroke-linejoin="round"/>
+        <linearGradient id="skinHandL" gradientUnits="userSpaceOnUse" x1="8" y1="120" x2="120" y2="305">
+            <stop offset="0" stop-color="#ffddc1"/>
+            <stop offset="0.55" stop-color="#f3bc96"/>
+            <stop offset="1" stop-color="#d7906a"/>
+        </linearGradient>
 
-                    <!-- Hair (same fill as before, following the new cranium) -->
-                    <path d="M170 50
-                             C160 30 142 17 120 15
-                             C98 13 76 20 61 34
-                             C48 46 40 63 41 83
-                             C42 97 45 109 50 116
-                             C54 121 60 122 64 118
-                             C60 99 64 77 76 61
-                             C90 44 111 34 132 34
-                             C148 34 162 40 170 50 Z"
-                          fill="url(#hairGrad)" stroke="#2c1f13" stroke-width="1.5"/>
-                    <path d="M58 86 C54 62 66 40 90 30" fill="none" stroke="#8a6a4a"
-                          stroke-width="2.4" stroke-linecap="round" opacity="0.55"/>
-                    <path d="M50 94 C47 72 56 52 74 40" fill="none" stroke="#8a6a4a"
-                          stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
+        <linearGradient id="skinHandR" gradientUnits="userSpaceOnUse" x1="300" y1="18" x2="416" y2="240">
+            <stop offset="0" stop-color="#ffddc1"/>
+            <stop offset="0.55" stop-color="#f3bc96"/>
+            <stop offset="1" stop-color="#d7906a"/>
+        </linearGradient>
 
-                    <!-- Ear, as drawn in Head.png: not a closed oval but a
-                         tilted ear with a thick outer rim that starts at a
-                         blunt tip at the upper right, arches over the top,
-                         runs down the left side and diagonally down to the
-                         lobe bend at the bottom right (where the jawline
-                         continues). The front edge is open in the source;
-                         here the same skin-filled shape is closed along
-                         that front edge, with the rim drawn over it. -->
-                    <path d="M98 85
-                             C92 77 82 75 77 81
-                             C71 88 70 98 72 107
-                             C74 116 80 122 88 125
-                             C93 127 98 128 100 126
-                             C101 120 99 110 98 100
-                             C98 94 98 88 98 85 Z"
-                          fill="url(#skinHead)"/>
-                    <!-- Thick outer rim (the heavy line in Head.png). Below
-                         the lobe it bends and runs steeply DOWN from the ear
-                         to (109,143), where it meets the jawline at an
-                         obtuse angle of about 140 degrees, as in Head.png. -->
-                    <path d="M98 85
-                             C92 77 82 75 77 81
-                             C71 88 70 98 72 107
-                             C74 116 80 122 88 125
-                             C93 126 99 127 100 129
-                             C103 135 107 140 109 143" fill="none"
-                          stroke="#2b2b2b" stroke-width="2.6" stroke-linecap="round"/>
-                    <!-- Inner helix: thin arc inside the rim, fading out -->
-                    <path d="M96 100 C90 88 83 81 78 84 C74 88 74 99 77 109" fill="none"
-                          stroke="#2b2b2b" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
-                    <!-- Antihelix groove: top bar, then diagonally down-left,
-                         then diagonally down-right toward the lobe -->
-                    <path d="M84 91 C88 89 92 90 93 93 C90 100 86 106 83 110 C86 115 89 119 90 122" fill="none"
-                          stroke="#2b2b2b" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
-                    <!-- Short middle diagonal -->
-                    <path d="M94 99 C92 104 90 109 89 113" fill="none"
-                          stroke="#2b2b2b" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
-                    <!-- Lobe: small S-curve hooking at the bottom -->
-                    <path d="M95 111 C93 116 93 119 94 122 C92 124 90 124 89 123" fill="none"
-                          stroke="#2b2b2b" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+        <linearGradient id="hairGrad" gradientUnits="userSpaceOnUse" x1="54" y1="30" x2="140" y2="120">
+            <stop offset="0" stop-color="#74583d"/>
+            <stop offset="0.5" stop-color="#4b3624"/>
+            <stop offset="1" stop-color="#2c1f13"/>
+        </linearGradient>
 
-                    <!-- Jawline: leaves the bend below the ear (109,143) at
-                         a shallow angle down to the chin underside,
-                         forming the obtuse (~140 degree) angle with the
-                         steep line down from the ear above it, as in
-                         Head.png. The measuring fingertips below sit just
-                         under this line. -->
-                    <path d="M109 143 C126 149 146 154 167 159" fill="none"
-                          stroke="#2b2b2b" stroke-width="2.4" stroke-linecap="round"/>
+        <linearGradient id="shirtGrad" gradientUnits="userSpaceOnUse" x1="30" y1="194" x2="200" y2="290">
+            <stop offset="0" stop-color="#8d9dbe"/>
+            <stop offset="1" stop-color="#505c75"/>
+        </linearGradient>
 
-                    <!-- Shoulders / torso, now sized to the head: the
-                         shoulder line meets the neck at its base (back of
-                         neck at left, front of neck at right), slopes
-                         gently out to the shoulder points at y228, and the
-                         sides then fall nearly straight to the bottom of
-                         the figure instead of forming a dome. Drawn after
-                         the head so the neckline curve tucks around the
-                         neck base (covering the neck's bottom edge); the
-                         measuring hand is drawn after this and stays on
-                         top, with its fingertips above the collar. -->
-                    <path d="M22 228
-                             C30 208 40 194 52 184
-                             C72 196 106 204 122 200
-                             C128 198 132 194 133 193
-                             C156 202 182 214 196 228
-                             C202 258 205 298 206 318
-                             L22 318
-                             C21 298 21 258 22 228 Z"
-                          fill="url(#shirtGrad)" stroke="#48536a" stroke-width="2.5" stroke-linejoin="round"/>
-                    <!-- Collar band just below the neckline -->
-                    <path d="M58 192 C78 205 104 210 122 203" fill="none"
-                          stroke="#a9b6d0" stroke-width="2" opacity="0.5"/>
-                    <!-- Side creases -->
-                    <path d="M44 270 C38 288 34 303 33 318" fill="none"
-                          stroke="#48536a" stroke-width="2" opacity="0.5"/>
-                    <path d="M188 270 C193 288 196 303 197 318" fill="none"
-                          stroke="#48536a" stroke-width="2" opacity="0.5"/>
+        <linearGradient id="buttonGrad" gradientUnits="userSpaceOnUse" x1="310" y1="225" x2="420" y2="283">
+            <stop offset="0" stop-color="#9ceaff"/>
+            <stop offset="0.5" stop-color="#48cdf6"/>
+            <stop offset="1" stop-color="#0c9ad6"/>
+        </linearGradient>
 
-                    <!-- Shadow under the fingers on the neck -->
-                    <ellipse cx="125" cy="161" rx="16" ry="11" fill="#b97a53"
-                             opacity="0.22" transform="rotate(-35 125 161)"/>
+        <linearGradient id="glossGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+        </linearGradient>
 
-                    <!-- Measuring hand: two fingers under the jaw (tips just
-                         below the jawline, on the side of the neck) -->
-                    <g filter="url(#handOutline)">
-                        <path d="M26 226 L42 302 L96 214" fill="none" stroke="url(#skinHandL)"
-                              stroke-width="33" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M81 217 L86 189 C95 182 105 180 113 183
-                                 C120 187 126 192 128 200 C130 209 125 218 117 222
-                                 C110 225 103 225 96 224 C89 223 84 220 81 217 Z"
-                              fill="url(#skinHandL)"/>
-                        <line x1="96" y1="198" x2="87" y2="178" stroke="url(#skinHandL)"
-                              stroke-width="13" stroke-linecap="round"/>
-                        <path d="M108 191 C111 183 115 173 118 164" fill="none" stroke="url(#skinHandL)"
-                              stroke-width="10" stroke-linecap="round"/>
-                        <path d="M121 191 L131 161" fill="none" stroke="url(#skinHandL)"
-                              stroke-width="10" stroke-linecap="round"/>
-                    </g>
-                    <!-- Short sleeve capping the shoulder of the measuring arm -->
-                    <path d="M3.5 216.4 Q22 201 42.7 208.2 L51.8 251.2
-                             Q32 258 12.6 259.4 Z"
-                          fill="url(#shirtGrad)"/>
-                    <path d="M42.7 208.2 Q22 201 3.5 216.4 L12.6 259.4
-                             Q32 258 51.8 251.2"
-                          fill="none" stroke="#48536a" stroke-width="2.4"
-                          stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M16 254 Q33 258.5 50 250" fill="none" stroke="#48536a"
-                          stroke-width="1.8" stroke-linecap="round" opacity="0.35"/>
-                    <!-- Finger separation, creases and highlights -->
-                    <path d="M114 190 C116 184 118 178 120 173" fill="none"
-                          stroke="#c9855f" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
-                    <path d="M105 186 C108 178 112 170 116 163" fill="none"
-                          stroke="#ffe3cc" stroke-width="2.2" stroke-linecap="round" opacity="0.45"/>
-                    <path d="M119 189 L128 164" fill="none"
-                          stroke="#ffe3cc" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-                    <path d="M88 189 C95 184 104 182 111 184" fill="none"
-                          stroke="#c9855f" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-                    <path d="M74 229 q10 -6 20 -5" fill="none" stroke="#c9855f"
-                          stroke-width="2" stroke-linecap="round" opacity="0.35"/>
-                    <!-- Fingernails -->
-                    <ellipse cx="117" cy="166" rx="4.4" ry="5" fill="#fbe3d2"
-                             stroke="#d99f7c" stroke-width="0.8" transform="rotate(18 117 166)"/>
-                    <ellipse cx="130" cy="163" rx="4.4" ry="5" fill="#fbe3d2"
-                             stroke="#d99f7c" stroke-width="0.8" transform="rotate(18 130 163)"/>
-                    <path d="M115 164 q2 -1 4 0" fill="none" stroke="#ffffff"
-                          stroke-width="0.8" stroke-linecap="round" opacity="0.7"/>
-                    <path d="M128 161 q2 -1 4 0" fill="none" stroke="#ffffff"
-                          stroke-width="0.8" stroke-linecap="round" opacity="0.7"/>
+        <filter id="handOutline" x="-30%" y="-30%" width="160%" height="160%">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="expanded"/>
+            <feFlood flood-color="#b97a53" result="outlineColor"/>
+            <feComposite in="outlineColor" in2="expanded" operator="in" result="outline"/>
+            <feDropShadow in="SourceAlpha" dx="0" dy="4" stdDeviation="3.5"
+                          flood-color="#5a2f1c" flood-opacity="0.30" result="shadow"/>
+            <feMerge>
+                <feMergeNode in="shadow"/>
+                <feMergeNode in="outline"/>
+                <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+        </filter>
 
-                    <!-- Right: TAP button -->
-                    <g transform="translate(0,20)">
-                    <g filter="url(#softShadow)">
-                        <rect x="300" y="225" width="130" height="58" rx="16"
-                              fill="url(#buttonGrad)" stroke="#0a7fb0" stroke-width="2.5"/>
-                    </g>
-                    <rect x="306" y="229" width="118" height="22" rx="11"
-                          fill="url(#glossGrad)" opacity="0.5"/>
-                    <text x="365" y="262" text-anchor="middle" font-family="inherit"
-                          font-size="18" font-weight="800" fill="#ffffff"
-                          style="letter-spacing: 0.5px">TAP</text>
+        <filter id="softShadow" x="-30%" y="-30%" width="160%" height="180%">
+            <feDropShadow dx="0" dy="5" stdDeviation="5"
+                          flood-color="#04121f" flood-opacity="0.45"/>
+        </filter>
+    </defs>
 
-                    <!-- Finger shadows on the button -->
-                    <ellipse cx="366" cy="228" rx="50" ry="9" fill="#0a6f9e" opacity="0.28"/>
+    <!-- Vertical divider -->
+    <line x1="240" y1="26" x2="240" y2="320"
+          style="stroke: var(--border)"
+          stroke-width="2" stroke-dasharray="6 7"/>
 
-                    <!-- Tapping hand pressing the button -->
-                    <g filter="url(#handOutline)">
-                        <path d="M336 -30 L324 130 L394 130 L382 -30 Z" fill="url(#skinHandR)"/>
-                        <rect x="312" y="94" width="94" height="86" rx="42" fill="url(#skinHandR)"/>
-                        <line x1="318" y1="122" x2="296" y2="158" stroke="url(#skinHandR)"
-                              stroke-width="22" stroke-linecap="round"/>
-                        <line x1="330" y1="158" x2="328" y2="220" stroke="url(#skinHandR)"
-                              stroke-width="18" stroke-linecap="round"/>
-                        <line x1="354" y1="158" x2="354" y2="228" stroke="url(#skinHandR)"
-                              stroke-width="18" stroke-linecap="round"/>
-                        <line x1="378" y1="158" x2="380" y2="220" stroke="url(#skinHandR)"
-                              stroke-width="18" stroke-linecap="round"/>
-                        <line x1="401" y1="158" x2="404" y2="210" stroke="url(#skinHandR)"
-                              stroke-width="16" stroke-linecap="round"/>
-                    </g>
-                    <!-- Knuckle creases and fingernails -->
-                    <path d="M342 162 L342 174" stroke="#c9855f" stroke-width="2"
-                          stroke-linecap="round" opacity="0.4"/>
-                    <path d="M366 162 L366 176" stroke="#c9855f" stroke-width="2"
-                          stroke-linecap="round" opacity="0.4"/>
-                    <path d="M390 162 L390 174" stroke="#c9855f" stroke-width="2"
-                          stroke-linecap="round" opacity="0.4"/>
-                    <path d="M327 122 q30 8 60 0" fill="none" stroke="#c9855f"
-                          stroke-width="2" stroke-linecap="round" opacity="0.3"/>
-                    <ellipse cx="328" cy="218" rx="4.6" ry="5.4" fill="#fbe3d2"
-                             stroke="#d99f7c" stroke-width="0.8"/>
-                    <ellipse cx="354" cy="226" rx="4.6" ry="5.4" fill="#fbe3d2"
-                             stroke="#d99f7c" stroke-width="0.8"/>
-                    <ellipse cx="380" cy="218" rx="4.6" ry="5.4" fill="#fbe3d2"
-                             stroke="#d99f7c" stroke-width="0.8"/>
-                    <ellipse cx="404" cy="208" rx="4.2" ry="5" fill="#fbe3d2"
-                             stroke="#d99f7c" stroke-width="0.8"/>
-                    <ellipse cx="296" cy="158" rx="4" ry="5" fill="#fbe3d2"
-                             stroke="#d99f7c" stroke-width="0.8"
-                             transform="rotate(-38 296 158)"/>
-                    </g>
-                </svg>
+    <!-- Head and neck -->
+    <path d="M48 189
+             C50 180 54 170 58 162
+             C61 155 63 147 61 138
+             C59 129 53 120 48 110
+             C43 100 39 90 40 78
+             C41 62 50 44 66 32
+             C82 20 104 12 124 15
+             C144 18 162 30 170 50
+             C175 62 176 74 176 86
+             C176 92 179 98 183 103
+             C186 107 189 109 188 113
+             C187 117 182 120 179 122
+             C177 124 177 127 179 129
+             C181 131 179 133 177 135
+             C175 139 175 143 176 148
+             C177 154 174 160 170 163
+             C160 170 146 173 138 178
+             C134 185 132 192 132 200
+             C104 206 70 201 48 189 Z"
+          fill="url(#skinHead)" stroke="#2b2b2b"
+          stroke-width="2.8" stroke-linejoin="round"/>
+
+    <!-- Hair -->
+    <path d="M170 50
+             C160 30 142 17 120 15
+             C98 13 76 20 61 34
+             C48 46 40 63 41 83
+             C42 97 45 109 50 116
+             C54 121 60 122 64 118
+             C60 99 64 77 76 61
+             C90 44 111 34 132 34
+             C148 34 162 40 170 50 Z"
+          fill="url(#hairGrad)" stroke="#2c1f13" stroke-width="1.5"/>
+
+    <path d="M58 86 C54 62 66 40 90 30"
+          fill="none" stroke="#8a6a4a"
+          stroke-width="2.4" stroke-linecap="round" opacity="0.55"/>
+
+    <path d="M50 94 C47 72 56 52 74 40"
+          fill="none" stroke="#8a6a4a"
+          stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
+
+    <!-- Ear -->
+    <path d="M98 85
+             C92 77 82 75 77 81
+             C71 88 70 98 72 107
+             C74 116 80 122 88 125
+             C93 127 98 128 100 126
+             C101 120 99 110 98 100
+             C98 94 98 88 98 85 Z"
+          fill="url(#skinHead)"/>
+
+    <path d="M98 85
+             C92 77 82 75 77 81
+             C71 88 70 98 72 107
+             C74 116 80 122 88 125
+             C93 126 99 127 100 129
+             C103 135 107 140 109 143"
+          fill="none" stroke="#2b2b2b"
+          stroke-width="2.6" stroke-linecap="round"/>
+
+    <path d="M96 100 C90 88 83 81 78 84 C74 88 74 99 77 109"
+          fill="none" stroke="#2b2b2b"
+          stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+
+    <path d="M84 91 C88 89 92 90 93 93
+             C90 100 86 106 83 110
+             C86 115 89 119 90 122"
+          fill="none" stroke="#2b2b2b"
+          stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+
+    <path d="M94 99 C92 104 90 109 89 113"
+          fill="none" stroke="#2b2b2b"
+          stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+
+    <path d="M95 111 C93 116 93 119 94 122
+             C92 124 90 124 89 123"
+          fill="none" stroke="#2b2b2b"
+          stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+
+    <!-- Jawline -->
+    <path d="M109 143 C126 149 146 154 167 159"
+          fill="none" stroke="#2b2b2b"
+          stroke-width="2.4" stroke-linecap="round"/>
+
+    <!-- Shoulders and torso -->
+    <path d="M22 228
+             C30 208 40 194 52 184
+             C72 196 106 204 122 200
+             C128 198 132 194 133 193
+             C156 202 182 214 196 228
+             C202 258 205 298 206 318
+             L22 318
+             C21 298 21 258 22 228 Z"
+          fill="url(#shirtGrad)" stroke="#48536a"
+          stroke-width="2.5" stroke-linejoin="round"/>
+
+    <!-- Collar -->
+    <path d="M58 192 C78 205 104 210 122 203"
+          fill="none" stroke="#a9b6d0"
+          stroke-width="2" opacity="0.5"/>
+
+    <!-- Shirt creases -->
+    <path d="M44 270 C38 288 34 303 33 318"
+          fill="none" stroke="#48536a"
+          stroke-width="2" opacity="0.5"/>
+
+    <path d="M188 270 C193 288 196 303 197 318"
+          fill="none" stroke="#48536a"
+          stroke-width="2" opacity="0.5"/>
+
+    <!-- Shadow under measuring fingers -->
+    <ellipse cx="125" cy="161" rx="16" ry="11"
+             fill="#b97a53" opacity="0.22"
+             transform="rotate(-35 125 161)"/>
+
+    <!-- Measuring hand: enlarged palm and fingers -->
+    <g filter="url(#handOutline)">
+
+        <!-- Forearm -->
+        <path d="M26 226 L42 302 L96 214"
+              fill="none" stroke="url(#skinHandL)"
+              stroke-width="33" stroke-linecap="round"
+              stroke-linejoin="round"/>
+
+        <!-- Larger palm -->
+        <path d="M77 222
+                 L82 207
+                 C85 195 91 184 101 179
+                 C110 175 122 177 130 184
+                 C137 191 140 202 137 211
+                 C135 220 127 226 117 229
+                 C104 232 88 230 77 222 Z"
+              fill="url(#skinHandL)"/>
+
+        <!-- Thumb -->
+        <path d="M96 201
+                 C92 192 87 184 82 177"
+              fill="none" stroke="url(#skinHandL)"
+              stroke-width="14" stroke-linecap="round"/>
+
+        <!-- Index finger -->
+        <path d="M111 192
+                 C114 181 117 170 120 160"
+              fill="none" stroke="url(#skinHandL)"
+              stroke-width="11" stroke-linecap="round"/>
+
+        <!-- Middle finger -->
+        <path d="M127 193
+                 C130 181 133 170 136 160"
+              fill="none" stroke="url(#skinHandL)"
+              stroke-width="11" stroke-linecap="round"/>
+
+    </g>
+
+    <!-- Measuring arm sleeve -->
+    <path d="M3.5 216.4 Q22 201 42.7 208.2 L51.8 251.2
+             Q32 258 12.6 259.4 Z"
+          fill="url(#shirtGrad)"/>
+
+    <path d="M42.7 208.2 Q22 201 3.5 216.4 L12.6 259.4
+             Q32 258 51.8 251.2"
+          fill="none" stroke="#48536a"
+          stroke-width="2.4" stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+    <path d="M16 254 Q33 258.5 50 250"
+          fill="none" stroke="#48536a"
+          stroke-width="1.8" stroke-linecap="round" opacity="0.35"/>
+
+    <!-- Measuring-hand details -->
+    <path d="M116 188 C119 180 121 171 123 165"
+          fill="none" stroke="#c9855f"
+          stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+
+    <path d="M132 188 C135 180 137 171 139 165"
+          fill="none" stroke="#c9855f"
+          stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+
+    <path d="M88 190 C99 181 113 180 125 185"
+          fill="none" stroke="#c9855f"
+          stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+
+    <path d="M79 225 Q94 232 108 228"
+          fill="none" stroke="#c9855f"
+          stroke-width="2" stroke-linecap="round" opacity="0.35"/>
+
+    <!-- Measuring-hand fingernails -->
+    <ellipse cx="120" cy="161" rx="4.2" ry="4.8"
+             fill="#fbe3d2" stroke="#d99f7c"
+             stroke-width="0.8" transform="rotate(18 120 161)"/>
+
+    <ellipse cx="136" cy="161" rx="4.2" ry="4.8"
+             fill="#fbe3d2" stroke="#d99f7c"
+             stroke-width="0.8" transform="rotate(18 136 161)"/>
+
+    <!-- TAP button -->
+    <g transform="translate(0,20)">
+
+        <g filter="url(#softShadow)">
+            <rect x="300" y="225" width="130" height="58" rx="16"
+                  fill="url(#buttonGrad)" stroke="#0a7fb0"
+                  stroke-width="2.5"/>
+        </g>
+
+        <rect x="306" y="229" width="118" height="22" rx="11"
+              fill="url(#glossGrad)" opacity="0.5"/>
+
+        <text x="365" y="262" text-anchor="middle"
+              font-family="inherit" font-size="18"
+              font-weight="800" fill="#ffffff"
+              style="letter-spacing: 0.5px">TAP</text>
+
+        <!-- Finger shadows -->
+        <ellipse cx="366" cy="228" rx="50" ry="9"
+                 fill="#0a6f9e" opacity="0.28"/>
+
+        <!-- Original tapping hand -->
+        <g filter="url(#handOutline)">
+
+            <path d="M336 -30 L324 130 L394 130 L382 -30 Z"
+                  fill="url(#skinHandR)"/>
+
+            <rect x="312" y="94" width="94" height="86"
+                  rx="42" fill="url(#skinHandR)"/>
+
+            <line x1="318" y1="122" x2="296" y2="158"
+                  stroke="url(#skinHandR)"
+                  stroke-width="22" stroke-linecap="round"/>
+
+            <line x1="330" y1="158" x2="328" y2="220"
+                  stroke="url(#skinHandR)"
+                  stroke-width="18" stroke-linecap="round"/>
+
+            <line x1="354" y1="158" x2="354" y2="228"
+                  stroke="url(#skinHandR)"
+                  stroke-width="18" stroke-linecap="round"/>
+
+            <line x1="378" y1="158" x2="380" y2="220"
+                  stroke="url(#skinHandR)"
+                  stroke-width="18" stroke-linecap="round"/>
+
+            <line x1="401" y1="158" x2="404" y2="210"
+                  stroke="url(#skinHandR)"
+                  stroke-width="16" stroke-linecap="round"/>
+
+        </g>
+
+        <!-- Original knuckle creases -->
+        <path d="M342 162 L342 174"
+              stroke="#c9855f" stroke-width="2"
+              stroke-linecap="round" opacity="0.4"/>
+
+        <path d="M366 162 L366 176"
+              stroke="#c9855f" stroke-width="2"
+              stroke-linecap="round" opacity="0.4"/>
+
+        <path d="M390 162 L390 174"
+              stroke="#c9855f" stroke-width="2"
+              stroke-linecap="round" opacity="0.4"/>
+
+        <path d="M327 122 q30 8 60 0"
+              fill="none" stroke="#c9855f"
+              stroke-width="2" stroke-linecap="round" opacity="0.3"/>
+
+        <!-- Original fingernails -->
+        <ellipse cx="328" cy="218" rx="4.6" ry="5.4"
+                 fill="#fbe3d2" stroke="#d99f7c" stroke-width="0.8"/>
+
+        <ellipse cx="354" cy="226" rx="4.6" ry="5.4"
+                 fill="#fbe3d2" stroke="#d99f7c" stroke-width="0.8"/>
+
+        <ellipse cx="380" cy="218" rx="4.6" ry="5.4"
+                 fill="#fbe3d2" stroke="#d99f7c" stroke-width="0.8"/>
+
+        <ellipse cx="404" cy="208" rx="4.2" ry="5"
+                 fill="#fbe3d2" stroke="#d99f7c" stroke-width="0.8"/>
+
+        <ellipse cx="296" cy="158" rx="4" ry="5"
+                 fill="#fbe3d2" stroke="#d99f7c" stroke-width="0.8"
+                 transform="rotate(-38 296 158)"/>
+
+        </g>
+
+            </svg>
+
                 <figcaption>Feel for the pulse on the side of your neck, just under the jawline, with two fingers — then tap the TAP button with your other hand.</figcaption>
             `;
 
