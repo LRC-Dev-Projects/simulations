@@ -1063,6 +1063,36 @@
             letter-spacing: 0.04em;
         }
 
+        /* Looping jumping-jack animation: the limbs rotate about the
+           shoulder and hip joints, and the whole figure bobs up at the
+           top of each jump. */
+        .exercise-jj .jj-arm-l,
+        .exercise-jj .jj-arm-r,
+        .exercise-jj .jj-leg-l,
+        .exercise-jj .jj-leg-r {
+            transform-box: view-box;
+        }
+
+        .exercise-jj .jj-arm-l { transform-origin: 310px 124px; animation: jjArmL 1.3s ease-in-out infinite; }
+        .exercise-jj .jj-arm-r { transform-origin: 310px 124px; animation: jjArmR 1.3s ease-in-out infinite; }
+        .exercise-jj .jj-leg-l { transform-origin: 310px 176px; animation: jjLegL 1.3s ease-in-out infinite; }
+        .exercise-jj .jj-leg-r { transform-origin: 310px 176px; animation: jjLegR 1.3s ease-in-out infinite; }
+        .exercise-jj .jj-bob { animation: jjBob 1.3s ease-in-out infinite; }
+
+        @keyframes jjArmL { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(100deg); } }
+        @keyframes jjArmR { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-100deg); } }
+        @keyframes jjLegL { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(22deg); } }
+        @keyframes jjLegR { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-22deg); } }
+        @keyframes jjBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        @media (prefers-reduced-motion: reduce) {
+            .exercise-jj .jj-arm-l { animation: none; transform: rotate(100deg); }
+            .exercise-jj .jj-arm-r { animation: none; transform: rotate(-100deg); }
+            .exercise-jj .jj-leg-l { animation: none; transform: rotate(22deg); }
+            .exercise-jj .jj-leg-r { animation: none; transform: rotate(-22deg); }
+            .exercise-jj .jj-bob { animation: none; transform: translateY(-10px); }
+        }
+
         /* When the reminder takes the exercise figure's slot (see
            completeExercise), drop the reminder's top border/padding so
            it sits in the slot like the diagram it replaces. */
@@ -2827,84 +2857,22 @@
                         <p>Go for a brisk walk or do jumping jacks for 1 minute. Exercise makes your heart beat faster so it can deliver more oxygen to your working muscles.</p>
                         <div class="exercise-jj" aria-hidden="true">
                             <div class="exercise-jj-title">Jumping Jacks</div>
-                            <svg viewBox="0 0 620 300" role="img" aria-label="Jumping jacks guide: stand straight, jump with arms up and legs apart, land straight, then repeat">
-                                <g fill="none" stroke="currentColor" stroke-width="2.6">
-                                    <rect x="10" y="6" width="190" height="34" rx="11"/>
-                                    <rect x="215" y="6" width="190" height="34" rx="11"/>
-                                    <rect x="420" y="6" width="190" height="34" rx="11"/>
+                            <svg viewBox="0 0 620 300" role="img" aria-label="Animated guide: a stick figure repeatedly does jumping jacks, raising the arms and spreading the legs, then returning to stand">
+                                <g class="jj-bob">
+                                    <g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+                                        <path class="jj-arm-l" d="M310 124 L282 182"/>
+                                        <path class="jj-arm-r" d="M310 124 L338 182"/>
+                                        <path class="jj-leg-l" d="M310 176 L295 258"/>
+                                        <path class="jj-leg-r" d="M310 176 L325 258"/>
+                                        <path d="M310 104 L310 176"/>
+                                        <circle cx="310" cy="78" r="26"/>
+                                        <path d="M296 92 Q310 101 324 92" stroke-width="4.5"/>
+                                    </g>
+                                    <g fill="currentColor">
+                                        <circle cx="300" cy="72" r="3.5"/><circle cx="320" cy="72" r="3.5"/>
+                                    </g>
                                 </g>
-                                <g fill="currentColor">
-                                    <circle cx="33" cy="23" r="13"/>
-                                    <circle cx="238" cy="23" r="13"/>
-                                    <circle cx="443" cy="23" r="13"/>
-                                </g>
-                                <g font-family="inherit" font-weight="800" font-size="16" fill="var(--surface)" text-anchor="middle">
-                                    <text x="33" y="29">1</text>
-                                    <text x="238" y="29">2</text>
-                                    <text x="443" y="29">3</text>
-                                </g>
-                                <g font-family="inherit" font-weight="700" font-size="15" fill="currentColor">
-                                    <text x="54" y="29">Stand straight</text>
-                                    <text x="259" y="29">Jump</text>
-                                    <text x="464" y="29">Land straight</text>
-                                </g>
-                                <g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="105" cy="92" r="17"/>
-                                    <path d="M97 99 Q105 104 113 99" stroke-width="4"/>
-                                    <path d="M105 109 L105 158"/>
-                                    <path d="M105 121 L88 152"/>
-                                    <path d="M105 121 L122 152"/>
-                                    <path d="M105 158 L96 202"/>
-                                    <path d="M105 158 L114 202"/>
-                                    <path d="M50 205 L160 205" stroke-width="4"/>
-                                    <circle cx="310" cy="74" r="17"/>
-                                    <path d="M302 81 Q310 86 318 81" stroke-width="4"/>
-                                    <path d="M310 91 L310 140"/>
-                                    <path d="M310 103 L270 82"/>
-                                    <path d="M310 103 L350 82"/>
-                                    <path d="M310 140 L286 188"/>
-                                    <path d="M310 140 L334 188"/>
-                                    <path d="M255 205 L365 205" stroke-width="4"/>
-                                    <circle cx="515" cy="92" r="17"/>
-                                    <path d="M507 99 Q515 104 523 99" stroke-width="4"/>
-                                    <path d="M515 109 L515 158"/>
-                                    <path d="M515 121 L498 152"/>
-                                    <path d="M515 121 L532 152"/>
-                                    <path d="M515 158 L506 202"/>
-                                    <path d="M515 158 L524 202"/>
-                                    <path d="M460 205 L570 205" stroke-width="4"/>
-                                </g>
-                                <g fill="currentColor">
-                                    <circle cx="99" cy="88" r="2.6"/><circle cx="111" cy="88" r="2.6"/>
-                                    <circle cx="304" cy="70" r="2.6"/><circle cx="316" cy="70" r="2.6"/>
-                                    <circle cx="509" cy="88" r="2.6"/><circle cx="521" cy="88" r="2.6"/>
-                                </g>
-                                <g fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M180 150 H205"/>
-                                    <path d="M199 143 L208 150 L199 157"/>
-                                    <path d="M385 150 H410"/>
-                                    <path d="M404 143 L413 150 L404 157"/>
-                                    <path d="M310 203 L310 192"/>
-                                    <path d="M304 197 L310 189 L316 197"/>
-                                    <path d="M274 120 L274 98"/>
-                                    <path d="M268 104 L274 96 L280 104"/>
-                                    <path d="M346 120 L346 98"/>
-                                    <path d="M340 104 L346 96 L352 104"/>
-                                    <path d="M488 132 L488 150"/>
-                                    <path d="M482 144 L488 152 L494 144"/>
-                                    <path d="M542 132 L542 150"/>
-                                    <path d="M536 144 L542 152 L548 144"/>
-                                </g>
-                                <g fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M515 218 C515 248 105 248 105 218"/>
-                                    <path d="M96 219 L105 209 L114 219"/>
-                                </g>
-                                <g>
-                                    <rect x="220" y="256" width="180" height="34" rx="11" fill="none" stroke="currentColor" stroke-width="2.6"/>
-                                    <circle cx="243" cy="273" r="13" fill="currentColor"/>
-                                    <text x="243" y="279" font-family="inherit" font-weight="800" font-size="16" fill="var(--surface)" text-anchor="middle">4</text>
-                                    <text x="264" y="279" font-family="inherit" font-weight="700" font-size="15" fill="currentColor">Repeat</text>
-                                </g>
+                                <path d="M210 258 L410 258" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
                             </svg>
                         </div>
                         <div class="exercise-timer" id="exerciseTimerDisplay">1:00</div>
